@@ -1,0 +1,13 @@
+{
+  "name": "whatsapp-reminders-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Packages Remind Me on WhatsApp by Calypso for the ChatGPT plugin directory. The listing, skills and review cases live here; Elephant's packaging tool builds and validates them.",
+  "license": "MIT",
+  "author": "Calypso",
+  "scripts": {
+    "build": "npm --prefix \"${ELEPHANT_PLUGINS:-../../elephant/plugins}\" run build -- --root \"$PWD\" --profile whatsapp-reminders",
+    "validate": "npm --prefix \"${ELEPHANT_PLUGINS:-../../elephant/plugins}\" run validate -- --root \"$PWD\" --profile whatsapp-reminders",
+    "validate:online": "npm --prefix \"${ELEPHANT_PLUGINS:-../../elephant/plugins}\" run validate -- --online --root \"$PWD\" --profile whatsapp-reminders"
+  }
+}

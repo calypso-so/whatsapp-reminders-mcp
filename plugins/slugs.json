@@ -1,0 +1,22 @@
+{
+  "website": "https://www.calypso.so/whatsapp",
+  "entries": [
+    {
+      "package": "whatsapp-reminders",
+      "displayName": "Remind Me on WhatsApp by Calypso",
+      "listingTitle": "Remind Me on WhatsApp",
+      "serverName": "whatsapp-reminders",
+      "endpoint": "https://reminders-mcp.calypso.so/reminders/mcp",
+      "scope": "reminders:read reminders:write",
+      "tools": [
+        "reminders-status",
+        "reminders-connect",
+        "reminders-set-time-zone",
+        "reminders-create",
+        "reminders-list",
+        "reminders-update",
+        "reminders-cancel"
+      ]
+    }
+  ]
+}

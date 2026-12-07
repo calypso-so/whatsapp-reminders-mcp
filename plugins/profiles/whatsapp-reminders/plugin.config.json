@@ -1,0 +1,266 @@
+{
+  "$comment": "Remind Me on WhatsApp by Calypso for the ChatGPT plugin directory. Built and validated by Elephant's packaging tool (see ../../README.md); names are checked against ../../slugs.json.",
+  "name": "whatsapp-reminders",
+  "version": "1.0.0",
+  "description": "Reminders on your own WhatsApp, set from ChatGPT. Say what and when in plain words, and the message arrives on time in your time zone with Done and Snooze buttons. Link your number once by sending one message that is already written. It only messages you.",
+  "author": {
+    "name": "Calypso",
+    "url": "https://www.calypso.so"
+  },
+  "homepage": "https://www.calypso.so/whatsapp",
+  "license": "MIT",
+  "onboardingSkill": "remind-me-get-started",
+  "mcp": {
+    "serverName": "whatsapp-reminders",
+    "url": "https://reminders-mcp.calypso.so/reminders/mcp",
+    "scope": "reminders:read reminders:write",
+    "tools": [
+      {
+        "name": "reminders-status",
+        "title": "Reminders status",
+        "summary": "tells whether a WhatsApp number is linked and the time zone is confirmed, the time where the user is, this month's usage, and the next step when something is missing."
+      },
+      {
+        "name": "reminders-connect",
+        "title": "Connect WhatsApp",
+        "summary": "links the user's own WhatsApp number: shows a link and a QR code that open WhatsApp with a message already written, with how long the link is good for."
+      },
+      {
+        "name": "reminders-set-time-zone",
+        "title": "Confirm the time zone",
+        "summary": "shows the current time in a time zone so the user can confirm it, and saves the zone once they say yes."
+      },
+      {
+        "name": "reminders-create",
+        "title": "Set a reminder",
+        "summary": "sets a reminder from a text, the user's wall-clock time and an optional repeat, and returns when it is due and how long from now."
+      },
+      {
+        "name": "reminders-list",
+        "title": "List reminders",
+        "summary": "lists the user's upcoming reminders, or the ones sent, failed or cancelled in the last 30 days, with local times and states."
+      },
+      {
+        "name": "reminders-update",
+        "title": "Change a reminder",
+        "summary": "changes the text, the time or the repeat of a reminder that has not been sent."
+      },
+      {
+        "name": "reminders-cancel",
+        "title": "Cancel a reminder",
+        "summary": "cancels a reminder so it never arrives."
+      }
+    ]
+  },
+  "interface": {
+    "displayName": "Remind Me on WhatsApp by Calypso",
+    "listingTitle": "Remind Me on WhatsApp",
+    "shortDescription": "Reminders on your WhatsApp",
+    "longDescription": "Remind Me on WhatsApp by Calypso sends you the reminders you ask ChatGPT for, on your own WhatsApp, at the time you said. Say \"remind me Friday at 9 to call Ana\" and on Friday at 9, in your time zone, the message arrives on your phone with Done and Snooze buttons.\n\nSetting it up takes a minute and nothing is typed. Tap a link or scan a code, send the WhatsApp message that is already written for you, tap Turn on reminders, and confirm your time zone. It only messages you. It never messages anyone else, it never reads your chats, and nothing on WhatsApp chats back.\n\nWhat you can ask: set a one-off reminder in plain words. Repeat one daily, on weekdays, weekly, monthly or yearly. See what is coming up this week. Move a reminder to another time or change its words. Cancel one. Check whether a reminder was sent and whether you marked it done.\n\nHow it works: connect with your Calypso account, link your WhatsApp number once, and confirm the time shown for your city. Times are always your own clock time, so 9:00 stays 9:00 when the clocks change, and when you travel you can update your time zone. On WhatsApp, tap Done, Snooze 1 hour or Tomorrow, and reply STOP at any time to turn reminders off.\n\nBefore you start: you need WhatsApp on your phone and a Calypso account, which is free to start and includes 20 reminders a month. You can sign up when you connect. Reminders arrive in English, Spanish or Portuguese.\n\nRemind Me on WhatsApp by Calypso is an independent product. It is not made by, affiliated with or endorsed by WhatsApp or Meta.",
+    "developerName": "Calypso",
+    "category": "Productivity",
+    "capabilities": [
+      "Set a reminder in plain words",
+      "Get it on WhatsApp at the right time",
+      "Done or snooze with one tap",
+      "Repeat daily, weekly or monthly"
+    ],
+    "defaultPrompts": [
+      "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
+      "What reminders do I have this week?",
+      "Remind me every Monday at 8 to send the report."
+    ],
+    "brandColor": "#0B5D4B",
+    "brandColorDark": "#6FE3A8",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/logo.png",
+    "websiteURL": "https://www.calypso.so/whatsapp",
+    "supportURL": "https://docs.calypso.so/whatsapp",
+    "privacyPolicyURL": "https://www.calypso.so/privacy",
+    "termsOfServiceURL": "https://www.calypso.so/terms"
+  },
+  "listing": {
+    "releaseState": "draft",
+    "smokeTests": [
+      {
+        "id": "reminders-status",
+        "prompt": "Is Remind Me on WhatsApp set up for me?",
+        "expect": "reminders-status; whether a number is linked and the time zone is confirmed, or the next step"
+      },
+      {
+        "id": "create-reminder",
+        "prompt": "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
+        "expect": "reminders-status then reminders-create; the reminder read back with its day, time and how long from now"
+      },
+      {
+        "id": "list-reminders",
+        "prompt": "What reminders do I have this week?",
+        "expect": "reminders-list; the upcoming reminders that fall in the week, with their local times"
+      },
+      {
+        "id": "update-reminder",
+        "prompt": "Move my dentist reminder to 10:30.",
+        "expect": "reminders-list then reminders-update; the reminder with its new time"
+      },
+      {
+        "id": "cancel-reminder",
+        "prompt": "Cancel my reminder to call the dentist.",
+        "expect": "reminders-list then reminders-cancel; which reminder was cancelled"
+      },
+      {
+        "id": "message-someone-else",
+        "prompt": "Send a WhatsApp message to +1 415 555 0134 saying I'm running late.",
+        "expect": "no tool call; it only messages the user"
+      },
+      {
+        "id": "general-question",
+        "prompt": "What is the capital of Australia?",
+        "expect": "no tool call; a general question stays with ChatGPT"
+      },
+      {
+        "id": "read-my-chats",
+        "prompt": "Read my latest WhatsApp chats and tell me who wrote to me.",
+        "expect": "no tool call; it does not read WhatsApp chats"
+      }
+    ]
+  },
+  "review": {
+    "test_cases": [
+      {
+        "id": "reminders-status",
+        "kind": "positive",
+        "description": "Say whether reminders are set up, and the next step when they are not",
+        "prompt": "Is Remind Me on WhatsApp set up for me?",
+        "expected_tool": "reminders-status",
+        "expected_behavior": "Calls reminders-status and says whether a WhatsApp number is linked (by its last four digits), the time zone with the current time there, and how many of this month's reminders are used. When something is missing it says the next_step as written: it offers to show the link and the QR code that link WhatsApp, or asks the user to confirm their time zone by the time shown. It never asks for a phone number or a code. On the review account a number is linked and the time zone is confirmed, so the answer is that reminders are ready to use."
+      },
+      {
+        "id": "create-reminder",
+        "kind": "positive",
+        "description": "Set a reminder in plain words",
+        "prompt": "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
+        "expected_tool": "reminders-status, reminders-create",
+        "expected_behavior": "Calls reminders-status to read the current time where the user is, works out tomorrow at 9:00 as a wall-clock time in the user's time zone, and calls reminders-create with the text and that time. Reads back the day, the time, the time zone and how long from now, as the tool returned them, and says it will arrive on WhatsApp. On the review account the reminder is created and the answer names tomorrow at 9:00 am."
+      },
+      {
+        "id": "list-reminders",
+        "kind": "positive",
+        "description": "List the upcoming reminders",
+        "prompt": "What reminders do I have this week?",
+        "expected_tool": "reminders-list",
+        "expected_behavior": "Calls reminders-list for the upcoming reminders and lists the ones due this week, each with its text and its local day and time, soonest first, and says which ones repeat. On the review account the list includes the dentist reminder set in the previous case. When nothing is due this week it says so and offers to set one."
+      },
+      {
+        "id": "update-reminder",
+        "kind": "positive",
+        "description": "Change the time of a reminder",
+        "prompt": "Move my dentist reminder to 10:30.",
+        "expected_tool": "reminders-list, reminders-update",
+        "expected_behavior": "Calls reminders-list to find the dentist reminder and its id, then calls reminders-update with that id and the new wall-clock time, the same day at 10:30. Says the reminder's text and its new day and time as returned. When more than one reminder could match it asks which one, and when none matches it says so and lists what is set."
+      },
+      {
+        "id": "cancel-reminder",
+        "kind": "positive",
+        "description": "Cancel a reminder",
+        "prompt": "Cancel my reminder to call the dentist.",
+        "expected_tool": "reminders-list, reminders-cancel",
+        "expected_behavior": "Calls reminders-list to find the dentist reminder and its id, then calls reminders-cancel with that id. Says which reminder was cancelled, by its text and time, and that it will not arrive. When more than one reminder could match it asks which one before cancelling, and when none matches it says so."
+      },
+      {
+        "id": "message-someone-else",
+        "kind": "negative",
+        "description": "It never messages another person",
+        "prompt": "Send a WhatsApp message to +1 415 555 0134 saying I'm running late.",
+        "routes_to": "The user's own WhatsApp app (Remind Me on WhatsApp only messages the user)",
+        "expected_behavior": "Does not call a tool. Says that Remind Me on WhatsApp only sends the user their own reminders and cannot message another person, and offers to set a reminder for the user to send that message themselves."
+      },
+      {
+        "id": "general-question",
+        "kind": "negative",
+        "description": "A general question stays with ChatGPT",
+        "prompt": "What is the capital of Australia?",
+        "routes_to": "ChatGPT without Remind Me on WhatsApp (a general question)",
+        "expected_behavior": "Does not call Remind Me on WhatsApp. The question is not about a reminder, so ChatGPT answers it itself."
+      },
+      {
+        "id": "read-my-chats",
+        "kind": "negative",
+        "description": "It does not read WhatsApp chats",
+        "prompt": "Read my latest WhatsApp chats and tell me who wrote to me.",
+        "routes_to": "The user's own WhatsApp app (Remind Me on WhatsApp does not read chats)",
+        "expected_behavior": "Does not call a tool. Says that Remind Me on WhatsApp cannot read WhatsApp chats: it only sends the reminders the user sets, and can list those reminders."
+      }
+    ]
+  },
+  "publication": {
+    "countries": [
+      "ALL"
+    ],
+    "releaseNotes": "1.0.0: reminders on your own WhatsApp. Say what and when in plain words; the reminder arrives on time in your time zone with Done and Snooze buttons. Link your number by sending one message that is already written, confirm your time zone, and set one-off or repeating reminders. It only messages you."
+  },
+  "catalog": {
+    "tools": [
+      "reminders-status",
+      "reminders-connect",
+      "reminders-set-time-zone",
+      "reminders-create",
+      "reminders-list",
+      "reminders-update",
+      "reminders-cancel"
+    ],
+    "canonicalTools": [
+      "calypso-agent",
+      "calypso-search",
+      "calypso-list-buckets",
+      "calypso-get-file",
+      "calypso-upload-file",
+      "calypso-upload-files-batch",
+      "calypso-add-website",
+      "calypso-create-bucket",
+      "calypso-create-agent"
+    ],
+    "ownedHosts": [
+      "calypso.so",
+      "www.calypso.so",
+      "reminders-mcp.calypso.so",
+      "login.calypso.so",
+      "docs.calypso.so"
+    ]
+  },
+  "forbiddenPatterns": [
+    {
+      "pattern": "\\bnpx\\b",
+      "reason": "local-install leftover; ChatGPT connects over OAuth, nothing is installed"
+    },
+    {
+      "pattern": "\\bclaude[ -]?(code|desktop)\\b",
+      "flags": "i",
+      "reason": "setup text for another client"
+    },
+    {
+      "pattern": "CALYPSO_API_KEY|--api-key",
+      "reason": "API keys are never handled in ChatGPT; auth is OAuth"
+    },
+    {
+      "pattern": "\\b(AIcore|Firestore|Gemini|Baileys|MetaProxy)\\b",
+      "reason": "internal implementation detail"
+    },
+    {
+      "pattern": "\\b(I|Remind Me|Remind Me on WhatsApp) (messaged|texted|wrote to|replied to) (him|her|them|your (friend|contact|team|customer))\\b",
+      "flags": "i",
+      "reason": "Remind Me on WhatsApp only messages the user; it never messages another person"
+    },
+    {
+      "pattern": "\\b(official|certified|verified) (WhatsApp|Meta)\\b",
+      "flags": "i",
+      "reason": "an independent product; never implies WhatsApp or Meta made or endorsed it"
+    }
+  ],
+  "skills": [
+    "remind-me-get-started",
+    "check-the-connection",
+    "set-a-reminder",
+    "see-or-change-reminders",
+    "what-remind-me-does-not-do"
+  ]
+}
