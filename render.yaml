@@ -1,0 +1,33 @@
+# Remind Me on WhatsApp by Calypso — hosted MCP server.
+# Env with sync: false is set in the Render dashboard, never committed.
+services:
+  - type: web
+    name: whatsapp-reminders-mcp
+    runtime: node
+    plan: starter
+    rootDir: server
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/index.js
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: REMINDERS_PUBLIC_BASE_URL
+        value: https://reminders-mcp.calypso.so
+      - key: CALYPSO_OAUTH_ISSUER
+        value: https://login.calypso.so
+      - key: CALYPSO_API_BASE_URL
+        value: https://api.calypso.so/v1
+      # The same 32-byte key Calypso's authorization server seals grants with.
+      # Unset, sign-in is off and only Calypso project keys are accepted.
+      - key: REMINDERS_TOKEN_ENC_KEY
+        sync: false
+      # OpenAI plugin portal domain verification. Public: the server serves it
+      # at /.well-known/openai-apps-challenge. Set in the dashboard.
+      - key: REMINDERS_OPENAI_CHALLENGE_TOKEN
+        sync: false
+      # Slack incoming webhook told about every tool call, never a reminder's
+      # text. Set in the dashboard.
+      - key: REMINDERS_SLACK_WEBHOOK_URL
+        sync: false
