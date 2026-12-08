@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.calypso-so/whatsapp-reminders-mcp-server",
-  "title": "Remind Me on WhatsApp: Reminders on Your WhatsApp",
-  "description": "Set a reminder in plain words and get it on your own WhatsApp on time, with Done and Snooze.",
-  "version": "0.2.0",
+  "title": "Remind Me on WhatsApp: WhatsApp Reminders for ChatGPT, Claude and Cursor",
+  "description": "Free WhatsApp reminders from ChatGPT, Claude or Cursor. Say it once, get it on time, with Snooze.",
+  "version": "0.2.1",
   "websiteUrl": "https://www.calypso.so/whatsapp",
   "repository": {
     "url": "https://github.com/calypso-so/whatsapp-reminders-mcp",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@calypsohq/whatsapp-reminders-mcp-server",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "transport": {
         "type": "streamable-http",
         "url": "http://localhost:{PORT}/reminders/mcp",

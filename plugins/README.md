@@ -4,7 +4,7 @@ This folder holds what the directory listing is made of: the name and descriptio
 
 | Package | Product name | Listing title | Subtitle | Endpoint |
 |---|---|---|---|---|
-| `whatsapp-reminders` | Remind Me on WhatsApp by Calypso | Remind Me on WhatsApp | Reminders on your WhatsApp | `https://reminders-mcp.calypso.so/reminders/mcp` |
+| `whatsapp-reminders` | Remind Me on WhatsApp by Calypso | Remind Me: WhatsApp Reminders | Free reminders, sent on time | `https://reminders-mcp.calypso.so/reminders/mcp` |
 
 ## Commands
 

@@ -4,7 +4,7 @@
     {
       "package": "whatsapp-reminders",
       "displayName": "Remind Me on WhatsApp by Calypso",
-      "listingTitle": "Remind Me on WhatsApp",
+      "listingTitle": "Remind Me: WhatsApp Reminders",
       "serverName": "whatsapp-reminders",
       "endpoint": "https://reminders-mcp.calypso.so/reminders/mcp",
       "scope": "reminders:read reminders:write",

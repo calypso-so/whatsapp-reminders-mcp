@@ -1,6 +1,6 @@
 ---
 name: set-a-reminder
-description: Use when the user asks to be reminded of something on WhatsApp, once or on a repeat, such as remind me Friday at 9 to call Ana or remind me every Monday at 8. Works out the wall-clock time from reminders-status, sets it with reminders-create, and reads back when it will arrive.
+description: Use when the user asks to be reminded of something, once or on a repeat, whether or not they name WhatsApp, such as remind me Friday at 9 to call Ana, remind me every Monday at 8, do not let me forget the rent or nudge me in two hours. Works out the wall-clock time from reminders-status, sets it with reminders-create, and reads back when it will arrive on WhatsApp.
 ---
 
 # Set a reminder

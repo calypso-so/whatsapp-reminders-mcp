@@ -4,22 +4,24 @@
 
 # Remind Me on WhatsApp by Calypso
 
-**An MCP server that lets Claude, ChatGPT and Cursor set reminders that arrive on your own WhatsApp.**
+**WhatsApp reminders for ChatGPT, Claude and Cursor. One MCP server, free to start.**
 
-*Say it in plain words. Get it on WhatsApp at the right time. It only messages you.*
+*Say it once. Get it on WhatsApp.*
 
 </div>
 
 Tell your AI "remind me Friday at 9 to call Ana". On Friday at 9, in your time zone, a WhatsApp
-message arrives on your phone with **Done** and **Snooze** buttons.
+message arrives on your phone with **Done** and **Snooze** buttons. There is no app to install
+and no list to check: the reminder comes to the chat you already open all day.
 
 ```text
 https://reminders-mcp.calypso.so/reminders/mcp
 ```
 
-Needs a [Calypso](https://www.calypso.so/whatsapp) account, free to start, with 20 reminders a month included.
+Free to start: 20 reminders a month, no card. [Create your account](https://login.calypso.so/signup?targetAppKey=reminders),
+or connect first and sign up on the way in.
 
-## Set it up once
+## Set it up in a minute
 
 There are two steps, and your AI walks you through both.
 
@@ -31,7 +33,7 @@ There are two steps, and your AI walks you through both.
 
 After that, just ask.
 
-## What people ask it
+## What to ask
 
 | You ask | What happens |
 |---|---|
@@ -52,7 +54,7 @@ A reminder arrives as one message from one Calypso number, with buttons:
 - Reply **STOP** to turn every reminder off. Reply **START** to turn them back on.
 
 Nothing on WhatsApp answers questions or chats. It sends the reminders you set, in English,
-Spanish or Portuguese, and nothing else.
+Spanish (recordatorios por WhatsApp) or Portuguese (lembretes no WhatsApp), and nothing else.
 
 ## Connect
 
@@ -62,6 +64,7 @@ Give your client the URL above. It opens Calypso's sign-in; you press Allow. No 
 |---|---|
 | **Claude Code** | `claude mcp add --scope user --transport http remind-me https://reminders-mcp.calypso.so/reminders/mcp`, then open the sign-in link it prints |
 | **Claude Desktop, Cursor, and others** | Add a remote (Streamable HTTP) server with the URL; the client finds sign-in on its own |
+| **ChatGPT** | Add it as a custom connector with the URL (developer mode) |
 | **Any MCP client** | Streamable HTTP + OAuth 2.1 with dynamic registration and PKCE |
 
 Disconnect any time from **API Keys** in Calypso. The connection ends with the key.
@@ -95,7 +98,26 @@ One prompt ships with it: `reminders-get-started`. It walks through linking What
 - A reminder is at least one minute and at most one year ahead.
 - Its text is one line of up to 300 characters.
 - Up to 50 reminders can be waiting at once.
-- The free allowance counts reminders created in a calendar month. `reminders-status` shows how many are used.
+- Free includes 20 reminders a month, with no card. Plus is $9.99 a month for 300.
+- The allowance counts reminders created in a calendar month. `reminders-status` shows how many are used.
+
+## Questions people ask
+
+**Can ChatGPT or Claude remind me of things?** With this server, yes, and on your phone: you say
+what and when in the chat, and the reminder arrives on WhatsApp at that time, even when the AI app
+is closed.
+
+**Is it a WhatsApp reminder bot?** It does the job of one without the chat. You set reminders from
+your AI, one Calypso number sends them, and the only replies are the buttons and STOP or START.
+
+**Do I need WhatsApp Business?** No. It sends to the WhatsApp you already have on your phone.
+
+**Can it remind someone else, or a group?** No. It only messages you.
+
+**Is it free?** 20 reminders a month are free, with no card. Plus is $9.99 a month for 300.
+
+**What about time zones and clock changes?** A reminder keeps the clock time you said. 9:00 stays
+9:00 when the clocks change, and when you travel you tell your AI the new city.
 
 ## How it works
 
