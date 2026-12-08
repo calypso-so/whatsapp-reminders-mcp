@@ -14,6 +14,17 @@
     "serverName": "whatsapp-reminders",
     "url": "https://reminders-mcp.calypso.so/reminders/mcp",
     "scope": "reminders:read reminders:write",
+    "auth": {
+      "type": "oauth",
+      "authorizationUrl": "https://login.calypso.so/oauth/authorize",
+      "tokenUrl": "https://login.calypso.so/oauth/token",
+      "registrationUrl": "https://login.calypso.so/oauth/register",
+      "client": {
+        "mode": "dcr"
+      },
+      "resource": "https://reminders-mcp.calypso.so/reminders/mcp",
+      "defaultScopes": ["reminders:read", "reminders:write"]
+    },
     "tools": [
       {
         "name": "reminders-status",
