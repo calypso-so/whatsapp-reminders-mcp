@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Remind Me on WhatsApp by Calypso: a white bell on a green ground" width="160">
+<img src="assets/logo.png" alt="Remind Me on WhatsApp by Calypso: a white rabbit in a hoodie holding a green alarm clock" width="200">
 
 # Remind Me on WhatsApp by Calypso
 

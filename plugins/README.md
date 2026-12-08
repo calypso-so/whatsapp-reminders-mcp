@@ -1,6 +1,6 @@
 # Remind Me on WhatsApp for the ChatGPT plugin directory
 
-This folder holds what the directory listing is made of: the name and descriptions, the skills ChatGPT reads, the review cases and the bell. It holds no code. The package is built and validated by Elephant's packaging tool (`calypso-so/elephant-mcp`, `plugins/`), run against this folder with `--root`.
+This folder holds what the directory listing is made of: the name and descriptions, the skills ChatGPT reads, the review cases and the rabbit. It holds no code. The package is built and validated by Elephant's packaging tool (`calypso-so/elephant-mcp`, `plugins/`), run against this folder with `--root`.
 
 | Package | Product name | Listing title | Subtitle | Endpoint |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ slugs.json                              the binding names: package, product name
 profiles/whatsapp-reminders/
   plugin.config.json                    listing copy, tools, review cases, forbidden wording
   skills/<name>/SKILL.md                what ChatGPT reads to decide when and how to use each tool
-shared/assets -> ../../assets           the bell (icon.png 512, logo.png 1024), one copy for the repo
+shared/assets -> ../../assets           the rabbit (icon.png 512, logo.png 1024), one copy for the repo
 out/                                    build output, not committed
 ```
 
