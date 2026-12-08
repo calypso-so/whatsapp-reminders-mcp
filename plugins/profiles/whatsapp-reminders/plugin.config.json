@@ -1,7 +1,7 @@
 {
   "$comment": "Remind Me on WhatsApp by Calypso for the ChatGPT plugin directory. Built and validated by Elephant's packaging tool (see ../../README.md); names are checked against ../../slugs.json.",
   "name": "whatsapp-reminders",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "WhatsApp reminders you set from ChatGPT. Say what and when in plain words, and the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Set-up takes a minute, and it only messages you.",
   "author": {
     "name": "Calypso",
@@ -209,7 +209,7 @@
     "countries": [
       "ALL"
     ],
-    "releaseNotes": "1.0.1: a new icon, the rabbit, and a clearer listing. WhatsApp reminders from ChatGPT. Say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Link your number by sending one message that is already written, confirm your time zone, and set one-off or repeating reminders. It only messages you."
+    "releaseNotes": "1.0.2: a new icon, the rabbit, and a clearer listing. WhatsApp reminders from ChatGPT. Say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Link your number by sending one message that is already written, confirm your time zone, and set one-off or repeating reminders. It only messages you."
   },
   "catalog": {
     "tools": [
