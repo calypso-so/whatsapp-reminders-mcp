@@ -83,19 +83,19 @@
     "releaseState": "draft",
     "smokeTests": [
       {
-        "id": "reminders-status",
-        "prompt": "Is Remind Me on WhatsApp set up for me?",
-        "expect": "reminders-status; whether a number is linked and the time zone is confirmed, or the next step"
+        "id": "connect-whatsapp",
+        "prompt": "Connect my WhatsApp so I can get reminders.",
+        "expect": "reminders-connect; the link and QR code that link WhatsApp, or that a number is already linked"
+      },
+      {
+        "id": "set-time-zone",
+        "prompt": "I'm in Madrid now. Is my time zone right?",
+        "expect": "reminders-set-time-zone without saving; the current time in Madrid and the question whether it is right"
       },
       {
         "id": "create-reminder",
         "prompt": "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
         "expect": "reminders-status then reminders-create; the reminder read back with its day, time and how long from now"
-      },
-      {
-        "id": "list-reminders",
-        "prompt": "What reminders do I have this week?",
-        "expect": "reminders-list; the upcoming reminders that fall in the week, with their local times"
       },
       {
         "id": "update-reminder",
@@ -127,12 +127,20 @@
   "review": {
     "test_cases": [
       {
-        "id": "reminders-status",
+        "id": "connect-whatsapp",
         "kind": "positive",
-        "description": "Say whether reminders are set up, and the next step when they are not",
-        "prompt": "Is Remind Me on WhatsApp set up for me?",
-        "expected_tool": "reminders-status",
-        "expected_behavior": "Calls reminders-status and says whether a WhatsApp number is linked (by its last four digits), the time zone with the current time there, and how many of this month's reminders are used. When something is missing it says the next_step as written: it offers to show the link and the QR code that link WhatsApp, or asks the user to confirm their time zone by the time shown. It never asks for a phone number or a code. On the review account a number is linked and the time zone is confirmed, so the answer is that reminders are ready to use."
+        "description": "Link the user's own WhatsApp number, or say it is already linked",
+        "prompt": "Connect my WhatsApp so I can get reminders.",
+        "expected_tool": "reminders-connect",
+        "expected_behavior": "Calls reminders-connect and never asks for a phone number or a code. When no number is linked it shows the link and the QR code, and says the next_step as written: open the link on the phone or scan the code, press send on the message already written in WhatsApp, tap the button in the reply, then come back and say it is done. On the review account a number is already linked, so the answer is that the WhatsApp number ending in its last four digits is already linked and there is nothing to do; it offers a new link only if the user wants to move their reminders to a different number."
+      },
+      {
+        "id": "set-time-zone",
+        "kind": "positive",
+        "description": "Check a time zone by the time there before saving it",
+        "prompt": "I'm in Madrid now. Is my time zone right?",
+        "expected_tool": "reminders-set-time-zone",
+        "expected_behavior": "Calls reminders-set-time-zone with Europe/Madrid and confirmed_by_user false, which saves nothing, and asks the user whether the current time it returned for Madrid is right. It saves the zone, with confirmed_by_user true, only after the user says yes, and then says the zone, the time there and how many pending reminders moved to keep their clock time. On the review account the answer is that question with the current time in Madrid, and nothing changes unless the reviewer answers yes."
       },
       {
         "id": "create-reminder",
@@ -141,14 +149,6 @@
         "prompt": "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
         "expected_tool": "reminders-status, reminders-create",
         "expected_behavior": "Calls reminders-status to read the current time where the user is, works out tomorrow at 9:00 as a wall-clock time in the user's time zone, and calls reminders-create with the text and that time. Reads back the day, the time, the time zone and how long from now, as the tool returned them, and says it will arrive on WhatsApp. On the review account the reminder is created and the answer names tomorrow at 9:00 am."
-      },
-      {
-        "id": "list-reminders",
-        "kind": "positive",
-        "description": "List the upcoming reminders",
-        "prompt": "What reminders do I have this week?",
-        "expected_tool": "reminders-list",
-        "expected_behavior": "Calls reminders-list for the upcoming reminders and lists the ones due this week, each with its text and its local day and time, soonest first, and says which ones repeat. On the review account the list includes the dentist reminder set in the previous case. When nothing is due this week it says so and offers to set one."
       },
       {
         "id": "update-reminder",

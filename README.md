@@ -17,8 +17,6 @@ message arrives on your phone with **Done** and **Snooze** buttons.
 https://reminders-mcp.calypso.so/reminders/mcp
 ```
 
-> **Not live yet.** The endpoint above starts answering at launch. Until then the tools and the plugin in this repository are the preview.
-
 Needs a [Calypso](https://www.calypso.so/whatsapp) account, free to start, with 20 reminders a month included.
 
 ## Set it up once
