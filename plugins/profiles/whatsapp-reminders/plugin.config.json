@@ -2,7 +2,7 @@
   "$comment": "Remind Me on WhatsApp by Calypso for the ChatGPT plugin directory. Built and validated by Elephant's packaging tool (see ../../README.md); names are checked against ../../slugs.json.",
   "name": "whatsapp-reminders",
   "version": "1.0.1",
-  "description": "WhatsApp reminders you set from ChatGPT. Say what and when in plain words, and the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Free to start: 20 reminders a month, no card. Set-up takes a minute, and it only messages you.",
+  "description": "WhatsApp reminders you set from ChatGPT. Say what and when in plain words, and the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Set-up takes a minute, and it only messages you.",
   "author": {
     "name": "Calypso",
     "url": "https://www.calypso.so"
@@ -66,17 +66,17 @@
   "interface": {
     "displayName": "Remind Me on WhatsApp by Calypso",
     "listingTitle": "Remind Me: WhatsApp Reminders",
-    "shortDescription": "Free reminders, sent on time",
-    "longDescription": "Remind Me on WhatsApp by Calypso sends the reminders you ask ChatGPT for to your own WhatsApp, at the time you said. Say \"remind me Friday at 9 to call Ana\" and on Friday at 9, in your time zone, the message arrives on your phone with Done and Snooze buttons. It is free to start, with 20 reminders a month and no card.\n\nTry: \"Remind me tomorrow at 9 to call the dentist.\" \"Remind me every Monday at 8 to send the weekly report.\" \"What reminders do I have this week?\" \"Move the dentist one to 10:30.\"\n\nSet-up takes a minute and nothing is typed. Tap a link or scan a code, send the WhatsApp message that is already written for you, tap Turn on reminders, and confirm your time zone. It only messages you. It never messages anyone else, it never reads your chats, and nothing on WhatsApp chats back.\n\nWhat you can ask: set a one-off reminder in plain words. Repeat one daily, on weekdays, weekly, monthly or yearly. See what is coming up. Move a reminder to another time or change its words. Cancel one. Check whether a reminder was sent and whether you marked it done.\n\nWhy WhatsApp: a reminder only helps if you see it, and WhatsApp is the chat you already open. There is no new app to install and no list to remember to check. Times are always your own clock time, so 9:00 stays 9:00 when the clocks change, and when you travel you can tell ChatGPT your new city. On WhatsApp, tap Done, Snooze 1 hour or Tomorrow, and reply STOP at any time to turn reminders off.\n\nBefore you start: you need WhatsApp on your phone and a Calypso account, and you can sign up when you connect. Free includes 20 reminders a month. Plus is $9.99 a month for 300. Reminders arrive in English, Spanish or Portuguese.\n\nRemind Me on WhatsApp by Calypso is an independent product. It is not made by, affiliated with or endorsed by WhatsApp or Meta.",
+    "shortDescription": "Say it once, get it on time",
+    "longDescription": "Remind Me on WhatsApp by Calypso sends the reminders you ask ChatGPT for to your own WhatsApp, at the time you said. Say \"remind me Friday at 9 to call Ana\" and on Friday at 9, in your time zone, the message arrives on your phone with Done and Snooze buttons.\n\nTry: \"Remind me tomorrow at 9 to call the dentist.\" \"Remind me every Monday at 8 to send the weekly report.\" \"What reminders do I have this week?\" \"Move the dentist one to 10:30.\"\n\nSet-up takes a minute and nothing is typed. Tap a link or scan a code, send the WhatsApp message that is already written for you, tap Turn on reminders, and confirm your time zone. It only messages you. It never messages anyone else, it never reads your chats, and nothing on WhatsApp chats back.\n\nWhat you can ask: set a one-off reminder in plain words. Repeat one daily, on weekdays, weekly, monthly or yearly. See what is coming up. Move a reminder to another time or change its words. Cancel one. Check whether a reminder was sent and whether you marked it done.\n\nWhy WhatsApp: a reminder only helps if you see it, and WhatsApp is the chat you already open. There is no new app to install and no list to remember to check. Times are always your own clock time, so 9:00 stays 9:00 when the clocks change, and when you travel you can tell ChatGPT your new city. On WhatsApp, tap Done, Snooze 1 hour or Tomorrow, and reply STOP at any time to turn reminders off.\n\nBefore you start: you need WhatsApp on your phone and a Calypso account, and you can sign up when you connect. Reminders arrive in English, Spanish or Portuguese.\n\nRemind Me on WhatsApp by Calypso is an independent product. It is not made by, affiliated with or endorsed by WhatsApp or Meta.",
     "developerName": "Calypso",
     "category": "Productivity",
     "capabilities": [
       "Set WhatsApp reminders in plain words",
-      "Free to start: 20 reminders a month",
       "On time, in your own time zone",
       "Done or Snooze with one tap",
       "Repeat daily, weekly, monthly or yearly",
-      "See, move or cancel what is coming up"
+      "See, move or cancel what is coming up",
+      "Link your number without typing it"
     ],
     "defaultPrompts": [
       "Help me get started with Remind Me on WhatsApp",
@@ -209,7 +209,7 @@
     "countries": [
       "ALL"
     ],
-    "releaseNotes": "1.0.1: a new icon, the rabbit, and a clearer listing. WhatsApp reminders from ChatGPT. Say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Link your number by sending one message that is already written, confirm your time zone, and set one-off or repeating reminders. Free to start, and it only messages you."
+    "releaseNotes": "1.0.1: a new icon, the rabbit, and a clearer listing. WhatsApp reminders from ChatGPT. Say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Link your number by sending one message that is already written, confirm your time zone, and set one-off or repeating reminders. It only messages you."
   },
   "catalog": {
     "tools": [
