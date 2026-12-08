@@ -66,9 +66,9 @@
       "Repeat daily, weekly or monthly"
     ],
     "defaultPrompts": [
+      "Help me get started with Remind Me on WhatsApp",
       "Remind me on WhatsApp tomorrow at 9 to call the dentist.",
-      "What reminders do I have this week?",
-      "Remind me every Monday at 8 to send the report."
+      "What reminders do I have this week?"
     ],
     "brandColor": "#0B5D4B",
     "brandColorDark": "#6FE3A8",

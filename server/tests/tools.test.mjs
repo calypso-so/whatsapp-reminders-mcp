@@ -62,6 +62,40 @@ const IDEMPOTENT = {
   openWorldHint: false,
 };
 
+test("it publishes the get-started starter", async () => {
+  const client = await connect();
+  const { prompts } = await client.listPrompts();
+  assert.deepEqual(
+    prompts.map((prompt) => prompt.name),
+    ["reminders-get-started"],
+  );
+  assert.equal(prompts[0].title, "Get started with Remind Me on WhatsApp");
+  const starter = await client.getPrompt({ name: "reminders-get-started" });
+  const { role, content } = starter.messages[0];
+  assert.equal(role, "user");
+  // The set-up in order: look, link, confirm the zone.
+  const steps = [
+    "reminders-status",
+    "reminders-connect",
+    "reminders-set-time-zone",
+  ];
+  const places = steps.map((step) => content.text.indexOf(step));
+  assert.ok(places.every((place) => place >= 0));
+  assert.deepEqual(
+    places,
+    [...places].sort((a, b) => a - b),
+  );
+  assert.match(content.text, /Never ask me for a phone number or a code/);
+  await client.close();
+});
+
+test("a caller who may only read gets the starter too", async () => {
+  const client = await connect(["reminders:read"]);
+  const { prompts } = await client.listPrompts();
+  assert.equal(prompts.length, 1);
+  await client.close();
+});
+
 test("it offers seven tools, each with the hints the plan gives it", async () => {
   const client = await connect();
   const { tools } = await client.listTools();

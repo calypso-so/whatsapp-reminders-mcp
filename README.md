@@ -80,6 +80,8 @@ Two scopes, `reminders:read` and `reminders:write`, and seven tools. Connecting 
 | `reminders-update` | Changes the text, time or repeat of a reminder that has not been sent |
 | `reminders-cancel` | Cancels a reminder |
 
+One prompt ships with it: `reminders-get-started`. It walks through linking WhatsApp and confirming the time zone, then offers three reminders to try.
+
 ## What it does not do
 
 - It does not message anyone but you. There is no tool that takes another person's number.

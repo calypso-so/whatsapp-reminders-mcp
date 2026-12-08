@@ -9,7 +9,7 @@ Use this for "remind me tomorrow at 9 to call the dentist", "remind me every Mon
 
 ## Work out the time
 
-1. Call `reminders-status` if you have not in this conversation. If it returns a `next_step`, the set-up is not finished: say it as written and follow the `check-the-connection` skill first.
+1. Call `reminders-status` if you have not in this conversation. If it returns a `next_step`, the set-up is not finished: say it as written and follow the `check-the-connection` skill first. When the set-up is finished, come back and set the reminder the user asked for. Do not make them ask again.
 2. Read `local_time_now`. It is the wall-clock time where the user is. Work out "tomorrow", "Friday" or "in two hours" from it, not from your own clock.
 3. Write the time as `due_local`: `YYYY-MM-DDTHH:MM`, 24-hour, in the user's own time zone, for example `2026-12-11T09:00`. Never convert it to UTC and never add an offset.
 4. If the user gave a day and no time, ask what time. If they gave a time that could be morning or evening, ask which.

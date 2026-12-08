@@ -1,6 +1,6 @@
 ---
 name: remind-me-get-started
-description: Start here when the user first connects Remind Me on WhatsApp by Calypso or asks what it can do. Checks whether reminders are ready with reminders-status, then points to the skill that fits, whether that is finishing the set-up, setting a reminder, or seeing and changing reminders.
+description: Start here when the user first connects Remind Me on WhatsApp by Calypso, asks to get started or to set it up, or asks what it can do. Checks whether reminders are ready with reminders-status, walks through what is missing (linking WhatsApp, then confirming the time zone), and offers a first reminder to try.
 ---
 
 # Get started with Remind Me on WhatsApp
@@ -12,10 +12,11 @@ It only messages the user. It does not message anyone else, it does not read Wha
 ## First steps
 
 1. Call `reminders-status`. It takes no input and changes nothing.
-2. If it returns a `next_step`, something is missing. Say `next_step` as written, then follow the `check-the-connection` skill. It holds the steps to link WhatsApp and to confirm the time zone.
-3. If there is no `next_step`, reminders are ready. Say so in one or two sentences: the last four digits of the linked number (`phone_last4`), the time zone, and how many of this month's reminders are used (`usage`).
-4. To set a reminder, follow the `set-a-reminder` skill.
-5. To list, change or cancel reminders, follow the `see-or-change-reminders` skill.
+2. If it returns a `next_step`, something is missing. Say `next_step` as written, then follow the `check-the-connection` skill. It holds the steps to link WhatsApp and to confirm the time zone. The number comes first, then the time zone.
+3. When the user says a step is done, call `reminders-status` once and say what it returns. Call a tool once per thing the user says, never on a timer.
+4. When there is no `next_step`, reminders are ready. Say so in one or two sentences: the last four digits of the linked number (`phone_last4`), the time zone, and how many of this month's reminders are used (`usage`). Then offer a first reminder to try, for example "Remind me tomorrow at 9 to call the dentist."
+5. If the user asked for a reminder before the set-up was finished, set it now with the `set-a-reminder` skill. Do not make them ask again.
+6. To list, change or cancel reminders, follow the `see-or-change-reminders` skill.
 
 ## The tools
 
@@ -29,6 +30,7 @@ It only messages the user. It does not message anyone else, it does not read Wha
 
 ## Things to ask
 
+- "Help me get started with Remind Me on WhatsApp."
 - "Remind me on WhatsApp tomorrow at 9 to call the dentist."
 - "Remind me every Monday at 8 to send the report."
 - "What reminders do I have this week?"

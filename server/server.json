@@ -3,7 +3,7 @@
   "name": "io.github.calypso-so/whatsapp-reminders-mcp-server",
   "title": "Remind Me on WhatsApp: Reminders on Your WhatsApp",
   "description": "Set a reminder in plain words and get it on your own WhatsApp on time, with Done and Snooze.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://www.calypso.so/whatsapp",
   "repository": {
     "url": "https://github.com/calypso-so/whatsapp-reminders-mcp",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "@calypsohq/whatsapp-reminders-mcp-server",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "streamable-http",
         "url": "http://localhost:{PORT}/reminders/mcp",

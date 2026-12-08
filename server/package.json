@@ -1,6 +1,6 @@
 {
   "name": "@calypsohq/whatsapp-reminders-mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.calypso-so/whatsapp-reminders-mcp-server",
   "description": "Remind Me on WhatsApp by Calypso: set a reminder from Claude, ChatGPT or Cursor and get it on your own WhatsApp at the right time, with Done and Snooze buttons.",
   "type": "module",

@@ -10,6 +10,7 @@ import {
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { RemindersApi } from "./api/RemindersApi.js";
 import type { RemindersMcpTool } from "./preset.js";
+import { registerPrompts } from "./prompts.js";
 import type { RemindersContext } from "./tools/RemindersTool.js";
 
 export type PackageInfo = { readonly name: string; readonly version: string };
@@ -72,5 +73,6 @@ export function createRemindersMcpServer(
           })),
     );
   }
+  registerPrompts(server);
   return server;
 }
