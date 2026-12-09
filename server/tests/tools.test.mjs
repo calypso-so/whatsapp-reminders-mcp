@@ -61,6 +61,13 @@ const IDEMPOTENT = {
   idempotentHint: true,
   openWorldHint: false,
 };
+// Replaces what the person had set: a client asks before it runs.
+const OVERWRITES = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: false,
+};
 
 test("it publishes the get-started starter", async () => {
   const client = await connect();
@@ -104,7 +111,7 @@ test("it offers seven tools, each with the hints the plan gives it", async () =>
     [
       ["reminders-status", READ_ONLY],
       ["reminders-connect", IDEMPOTENT],
-      ["reminders-set-time-zone", IDEMPOTENT],
+      ["reminders-set-time-zone", OVERWRITES],
       [
         "reminders-create",
         {
@@ -115,16 +122,8 @@ test("it offers seven tools, each with the hints the plan gives it", async () =>
         },
       ],
       ["reminders-list", READ_ONLY],
-      ["reminders-update", IDEMPOTENT],
-      [
-        "reminders-cancel",
-        {
-          readOnlyHint: false,
-          destructiveHint: true,
-          idempotentHint: true,
-          openWorldHint: false,
-        },
-      ],
+      ["reminders-update", OVERWRITES],
+      ["reminders-cancel", OVERWRITES],
     ],
   );
   for (const tool of tools) {

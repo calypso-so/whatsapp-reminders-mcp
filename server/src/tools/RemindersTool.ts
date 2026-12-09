@@ -32,6 +32,19 @@ export const CHANGES_IDEMPOTENT = {
 } as const;
 
 /**
+ * The hints of a tool that replaces something the person had set: the old
+ * time zone, or a reminder's old text, time or repeat, is gone once it
+ * answers. Marked destructive so a client asks before it runs; calling it
+ * twice with the same input still ends in the same place.
+ */
+export const OVERWRITES_IDEMPOTENT = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: false,
+} as const;
+
+/**
  * One Remind Me tool.
  *
  * A subclass names itself, words its inputs, says which group and hints it

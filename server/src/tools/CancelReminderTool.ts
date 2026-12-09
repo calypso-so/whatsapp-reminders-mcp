@@ -9,7 +9,7 @@ const inputSchema = { id };
 /**
  * `reminders-cancel`: cancel a reminder so it never arrives.
  *
- * The one tool marked destructive: a cancelled reminder does not come back,
+ * Marked destructive: a cancelled reminder does not come back,
  * and for a repeating one every future occurrence goes with it. Cancelling
  * one that is already cancelled answers the same, so it is safe to repeat.
  */

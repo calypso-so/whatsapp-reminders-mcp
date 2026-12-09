@@ -5,8 +5,8 @@ import { plainClock, plainDay, plainZoneWithOffset } from "../plainTime.js";
 import { REFUSALS } from "../refusals.js";
 import { zonePreview } from "../zonePreview.js";
 import {
-  CHANGES_IDEMPOTENT,
   fieldsOf,
+  OVERWRITES_IDEMPOTENT,
   type RemindersContext,
   RemindersTool,
   textOrNull,
@@ -72,7 +72,7 @@ export class SetTimeZoneTool extends RemindersTool<typeof inputSchema> {
   ].join("\n");
   readonly inputSchema = inputSchema;
   readonly group = WRITE;
-  readonly annotations = CHANGES_IDEMPOTENT;
+  readonly annotations = OVERWRITES_IDEMPOTENT;
   protected readonly failure = "Could not set the time zone.";
 
   protected async run(
