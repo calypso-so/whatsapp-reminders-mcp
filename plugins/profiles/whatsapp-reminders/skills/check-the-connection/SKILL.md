@@ -47,7 +47,7 @@ A reminder cannot be set before the time zone is confirmed. A zone's name means 
 ## When reminders stopped arriving
 
 - `blocked_reason: stopped`: the user sent STOP on WhatsApp. Only they can turn reminders back on, by replying START in that WhatsApp chat.
-- `blocked_reason: monthly_limit`: this month's free reminders are used. The ones already set still arrive.
+- `blocked_reason: monthly_limit`: this month's reminders are used. The ones already set still arrive.
 - `blocked_reason: service_paused` or `reminders_disabled`: reminders are paused on Calypso's side. Say `next_step` as written.
 
 ## Cite the set-up

@@ -138,12 +138,12 @@ test("a used-up month says when new reminders can be set, and does not sell", ()
   assert.equal(accountGap(used), "monthly_limit");
   assert.equal(
     accountNextStep(used),
-    "This month's 20 free reminders are used (20 of 20). New ones can be set from 1 January; the ones already set will still arrive. A larger allowance is coming.",
+    "This month's 20 reminders are used (20 of 20). New ones can be set from 1 January; the ones already set will still arrive.",
   );
   assert.doesNotMatch(accountNextStep(used), /upgrade|buy|plan|price|\$/i);
   assert.equal(
     accountNextStep({ ...used, usage: null }),
-    "This month's free reminders are used. New ones can be set next month; the ones already set will still arrive. A larger allowance is coming.",
+    "This month's reminders are used. New ones can be set next month; the ones already set will still arrive.",
   );
 });
 

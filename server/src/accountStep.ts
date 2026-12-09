@@ -127,11 +127,11 @@ function monthlyLimit(facts: AccountFacts): string {
   const { month, created, included } = usageOf(facts);
   const used =
     included !== undefined
-      ? `This month's ${included} free reminders are used${created !== undefined ? ` (${created} of ${included})` : ""}.`
-      : "This month's free reminders are used.";
+      ? `This month's ${included} reminders are used${created !== undefined ? ` (${created} of ${included})` : ""}.`
+      : "This month's reminders are used.";
   const again = plainNextMonthStart(month);
   const from = again ? `from ${again}` : "next month";
-  return `${used} New ones can be set ${from}; the ones already set will still arrive. A larger allowance is coming.`;
+  return `${used} New ones can be set ${from}; the ones already set will still arrive.`;
 }
 
 /** The words for one gap. */

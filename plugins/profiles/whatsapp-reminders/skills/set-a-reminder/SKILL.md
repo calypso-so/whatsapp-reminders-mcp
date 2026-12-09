@@ -33,8 +33,8 @@ One request sets one reminder. For several reminders, call it once for each.
 ## Limits
 
 - At least one minute and at most one year ahead.
-- Up to 50 reminders waiting at once.
-- A free allowance per calendar month, shown in `usage`. Each reminder created counts.
+- A ceiling on reminders waiting at once; the tool says when it is reached.
+- A monthly allowance, shown in `usage`. Each reminder set counts, and so does each later time a repeating one comes back.
 
 ## Cite the reminder
 

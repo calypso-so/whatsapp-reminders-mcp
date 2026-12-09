@@ -16,7 +16,7 @@ export const REFUSALS: Readonly<Record<string, string>> = {
   stopped:
     "Reminders are turned off because STOP was sent from the linked WhatsApp. Replying START in that WhatsApp chat turns them back on; it cannot be done from here.",
   too_many_pending:
-    "There are already 50 reminders waiting, which is the most allowed. Cancel one that is no longer needed, then set this one.",
+    "As many reminders as can wait at once are already set. Cancel one that is no longer needed, then set this one.",
   not_pending:
     "That reminder can no longer be changed or cancelled: it was already sent, is being sent right now, or failed.",
   reminder_not_found:
@@ -36,7 +36,7 @@ export const REFUSALS: Readonly<Record<string, string>> = {
   invalid_repeat:
     "The repeat is not valid. `every` is daily, weekdays, weekly, monthly or yearly, and `until`, when given, is a date on or after the first reminder.",
   monthly_limit:
-    "This month's free reminders are all used. New ones can be set from the 1st of next month; the ones already set will still arrive.",
+    "This month's reminders are all used. New ones can be set from the 1st of next month; the ones already set will still arrive.",
   service_paused:
     "Reminders are paused on our side for the moment, so new ones cannot be set. The ones already set are kept. Try again later.",
   reminders_disabled:

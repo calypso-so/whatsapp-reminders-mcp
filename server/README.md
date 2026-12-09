@@ -1,6 +1,6 @@
 # Remind Me on WhatsApp: a WhatsApp reminders MCP server for ChatGPT, Claude and Cursor
 
-Tell your AI "remind me Friday at 9 to call Ana". On Friday at 9, in your time zone, a WhatsApp message arrives on your phone with Done and Snooze buttons. You link your number once by sending one message that is already written, and confirm your time zone. It only messages you, and it is free to start: 20 reminders a month, no card.
+Tell your AI "remind me Friday at 9 to call Ana". On Friday at 9, in your time zone, a WhatsApp message arrives on your phone with Done and Snooze buttons. You link your number once by sending one message that is already written, and confirm your time zone. It only messages you, and it is free to start: 10 reminders a month, no card.
 
 Most people do not need this package. Connect your client to the hosted endpoint, sign in with Calypso and press Allow:
 

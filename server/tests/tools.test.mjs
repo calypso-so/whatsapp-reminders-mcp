@@ -626,7 +626,7 @@ test("a repeating reminder is read back with its cycle, and the last free ones a
   );
   assert.equal(
     answer.next_step,
-    "Set. I will remind you on WhatsApp on Monday 7 December 2026 at 8:00 am (Bogota time), in 16 hours 18 minutes. After that it repeats every week, until 1 March 2027. You have 2 of this month's 20 free reminders left.",
+    "Set. I will remind you on WhatsApp on Monday 7 December 2026 at 8:00 am (Bogota time), in 16 hours 18 minutes. After that it repeats every week, until 1 March 2027. You have 2 of this month's 20 reminders left.",
   );
   await client.close();
 });
@@ -714,7 +714,7 @@ test("an account that is not ready creates nothing and is told its next step", a
         usage: { month: "2026-12", created: 20, included: 20 },
         blocked_reason: "monthly_limit",
       },
-      /^This month's 20 free reminders are used \(20 of 20\)\. New ones can be set from 1 January/,
+      /^This month's 20 reminders are used \(20 of 20\)\. New ones can be set from 1 January/,
     ],
     [
       "service_paused",
@@ -778,7 +778,7 @@ test("a refusal reaches the model as a plain sentence, never as a code", async (
       { text: "Call Ana", due_local: "2026-12-11T09:00" },
       "POST /reminders",
       refusal(409, "too_many_pending"),
-      "Could not set the reminder. There are already 50 reminders waiting, which is the most allowed. Cancel one that is no longer needed, then set this one.",
+      "Could not set the reminder. As many reminders as can wait at once are already set. Cancel one that is no longer needed, then set this one.",
     ],
     [
       "reminders-update",

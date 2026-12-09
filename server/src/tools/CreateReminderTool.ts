@@ -41,8 +41,8 @@ function leftThisMonth(usage: unknown): string {
   const left = included - created;
   if (left > SAY_LEFT_FROM) return "";
   return left > 0
-    ? ` You have ${left} of this month's ${included} free reminders left.`
-    : ` That was the last of this month's ${included} free reminders.`;
+    ? ` You have ${left} of this month's ${included} reminders left.`
+    : ` That was the last of this month's ${included} reminders.`;
 }
 
 /** What to read back once a reminder is set: when, where it arrives, how long from now. */

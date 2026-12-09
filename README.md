@@ -18,7 +18,7 @@ and no list to check: the reminder comes to the chat you already open all day.
 https://reminders-mcp.calypso.so/reminders/mcp
 ```
 
-Free to start: 20 reminders a month, no card. [Create your account](https://login.calypso.so/signup?targetAppKey=reminders),
+Free to start: 10 reminders a month, no card. [Create your account](https://login.calypso.so/signup?targetAppKey=reminders),
 or connect first and sign up on the way in.
 
 ## Set it up in a minute
@@ -97,9 +97,17 @@ One prompt ships with it: `reminders-get-started`. It walks through linking What
 
 - A reminder is at least one minute and at most one year ahead.
 - Its text is one line of up to 300 characters.
-- Up to 50 reminders can be waiting at once.
-- Free includes 20 reminders a month, with no card. Plus is $9.99 a month for 300.
-- The allowance counts reminders created in a calendar month. `reminders-status` shows how many are used.
+- Up to 50 reminders can be waiting at once (200 on Hourly, 500 on Nonstop).
+- Free includes 10 reminders a month, with no card. The paid plans are named by how often you are reminded:
+
+  | Plan | A month | Reminders a month |
+  |---|---|---|
+  | Free | $0 | 10 |
+  | Daily | $7.99 | 100, about 3 a day |
+  | Hourly | $37.99 | 500, about 16 a day |
+  | Nonstop | $97.99 | 1,500, about 50 a day |
+
+- The allowance counts each reminder you set in a calendar month, and each later time a repeating one comes back. `reminders-status` shows how many are used.
 
 ## Questions people ask
 
@@ -114,7 +122,8 @@ your AI, one Calypso number sends them, and the only replies are the buttons and
 
 **Can it remind someone else, or a group?** No. It only messages you.
 
-**Is it free?** 20 reminders a month are free, with no card. Plus is $9.99 a month for 300.
+**Is it free?** 10 reminders a month are free, with no card. Past that, Daily is $7.99 a month for
+100, Hourly $37.99 for 500 and Nonstop $97.99 for 1,500.
 
 **What about time zones and clock changes?** A reminder keeps the clock time you said. 9:00 stays
 9:00 when the clocks change, and when you travel you tell your AI the new city.
