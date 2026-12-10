@@ -120,7 +120,7 @@ test("the resource describes itself for OAuth discovery", async () => {
     scopes_supported: ["reminders:read", "reminders:write"],
     bearer_methods_supported: ["header"],
     resource_name: "Remind Me on WhatsApp by Calypso",
-    resource_documentation: "https://www.calypso.so/whatsapp",
+    resource_documentation: "https://www.calypso.so/whatsapp-reminders",
   });
 });
 

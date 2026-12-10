@@ -50,7 +50,7 @@ export const REMINDERS = new ToolPreset<RemindersMcpTool>({
   displayName: "Remind Me on WhatsApp by Calypso",
   scope: READ.scope,
   instructions: INSTRUCTIONS,
-  documentationUrl: "https://www.calypso.so/whatsapp",
+  documentationUrl: "https://www.calypso.so/whatsapp-reminders",
   composeInstructions,
   tools: [
     new StatusTool(),
