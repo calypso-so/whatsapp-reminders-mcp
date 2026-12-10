@@ -8,6 +8,8 @@
 
 *Say it once. Get it on WhatsApp.*
 
+[www.calypso.so/whatsapp-reminders](https://www.calypso.so/whatsapp-reminders)
+
 </div>
 
 Tell your AI "remind me Friday at 9 to call Ana". On Friday at 9, in your time zone, a WhatsApp
@@ -19,7 +21,8 @@ https://reminders-mcp.calypso.so/reminders/mcp
 ```
 
 Free to start: 10 reminders a month, no card. [Create your account](https://login.calypso.so/signup?targetAppKey=reminders),
-or connect first and sign up on the way in.
+or connect first and sign up on the way in. How it works, the plans and the questions people ask are on
+[the Remind Me page](https://www.calypso.so/whatsapp-reminders).
 
 ## Set it up in a minute
 

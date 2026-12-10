@@ -8,7 +8,7 @@ Most people do not need this package. Connect your client to the hosted endpoint
 https://reminders-mcp.calypso.so/reminders/mcp
 ```
 
-See the [full readme](https://github.com/calypso-so/whatsapp-reminders-mcp#readme) for what to ask, the seven tools and how each client connects.
+See [the Remind Me page](https://www.calypso.so/whatsapp-reminders) for how it works and the plans, and the [full readme](https://github.com/calypso-so/whatsapp-reminders-mcp#readme) for what to ask, the seven tools and how each client connects.
 
 ## Run it yourself
 
