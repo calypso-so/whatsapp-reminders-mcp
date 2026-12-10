@@ -62,7 +62,7 @@ Give your client the URL above. It opens Calypso's sign-in; you press Allow. No 
 
 | Client | How |
 |---|---|
-| **Claude Code** | `claude mcp add --scope user --transport http remind-me https://reminders-mcp.calypso.so/reminders/mcp`, then open the sign-in link it prints |
+| **Claude Code** | `claude mcp add --scope user --transport http remind-me https://reminders-mcp.calypso.so/reminders/mcp`, then in Claude Code run `/mcp`, choose `remind-me` and Authenticate |
 | **Claude Desktop, Cursor, and others** | Add a remote (Streamable HTTP) server with the URL; the client finds sign-in on its own |
 | **ChatGPT** | Add it as a custom connector with the URL (developer mode) |
 | **Any MCP client** | Streamable HTTP + OAuth 2.1 with dynamic registration and PKCE |
