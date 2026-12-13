@@ -72,6 +72,8 @@ export function composeRemindersServer(
         apiBaseUrl: config.apiBaseUrl,
         packageInfo,
         notices,
+        // REMINDERS_NEW_PROTOCOL=on also answers the 2026-07-28 protocol.
+        newProtocol: config.newProtocol,
       }),
     ],
     metadata,

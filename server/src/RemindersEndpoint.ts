@@ -1,12 +1,12 @@
 import {
   type BearerAuthenticator,
   type Credential,
+  type McpServer,
   type RateLimiter,
   StatelessMcpEndpoint,
   type ToolPreset,
   type UsageNotices,
 } from "@calypsohq/elephant-mcp-server/kit";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RemindersMcpTool } from "./preset.js";
 import {
   createRemindersMcpServer,
@@ -21,6 +21,8 @@ export type RemindersEndpointOptions = {
   readonly packageInfo: PackageInfo;
   /** Told after each tool call; absent, nobody is told. */
   readonly notices?: UsageNotices;
+  /** Also answer the 2026-07-28 protocol; off unless said. */
+  readonly newProtocol?: boolean;
 };
 
 /**

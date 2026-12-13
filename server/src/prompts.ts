@@ -1,4 +1,4 @@
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@calypsohq/elephant-mcp-server/kit";
 
 export const GET_STARTED_PROMPT = "reminders-get-started";
 

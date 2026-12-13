@@ -2,12 +2,12 @@ import {
   type CalypsoApiConfig,
   type GrantFacts,
   GrantScopes,
+  McpServer,
   ToolLogger,
   type ToolPreset,
   ToolRegistrar,
   type UsageNotices,
 } from "@calypsohq/elephant-mcp-server/kit";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { RemindersApi } from "./api/RemindersApi.js";
 import type { RemindersMcpTool } from "./preset.js";
 import { registerPrompts } from "./prompts.js";
