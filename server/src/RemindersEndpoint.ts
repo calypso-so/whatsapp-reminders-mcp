@@ -7,6 +7,7 @@ import {
   type ToolPreset,
   type UsageNotices,
 } from "@calypsohq/elephant-mcp-server/kit";
+import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import {
   createRemindersMcpServer,
@@ -23,6 +24,8 @@ export type RemindersEndpointOptions = {
   readonly notices?: UsageNotices;
   /** Also answer the 2026-07-28 protocol; off unless said. */
   readonly newProtocol?: boolean;
+  /** Whether the reminder comes first. Absent, it does not. */
+  readonly firstRun?: FirstRunRollout;
 };
 
 /**
@@ -48,6 +51,7 @@ export class RemindersEndpoint extends StatelessMcpEndpoint<
       scopes: credential.scopes,
       grant: credential.grant,
       notices: this.options.notices,
+      firstRun: this.options.firstRun,
     });
   }
 }

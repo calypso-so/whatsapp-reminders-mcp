@@ -3,7 +3,9 @@ import { z } from "zod";
 import { WRITE } from "../groups.js";
 import { plainClock, plainDay, plainZoneWithOffset } from "../plainTime.js";
 import { REFUSALS } from "../refusals.js";
+import { reminderView } from "../reminderView.js";
 import { zonePreview } from "../zonePreview.js";
+import { reminderSetWords } from "./CreateReminderTool.js";
 import {
   fieldsOf,
   OVERWRITES_IDEMPOTENT,
@@ -90,6 +92,9 @@ export class SetTimeZoneTool extends RemindersTool<typeof inputSchema> {
     const offset = textOrNull(saved.utc_offset);
     const moved =
       typeof saved.reminders_moved === "number" ? saved.reminders_moved : 0;
+    // A reminder kept for a person who only had the zone left is set by
+    // this very save, where the API keeps reminders.
+    const set = saved.held_set ? reminderView(saved.held_set) : undefined;
     return {
       json: {
         time_zone: zone,
@@ -97,7 +102,10 @@ export class SetTimeZoneTool extends RemindersTool<typeof inputSchema> {
         local_time_now: local,
         utc_offset: offset,
         reminders_moved: moved,
-        next_step: zoneSavedWords(zone, offset, local, moved),
+        ...(set ? { reminder: set } : {}),
+        next_step: set
+          ? reminderSetWords(set)
+          : zoneSavedWords(zone, offset, local, moved),
       },
     };
   }

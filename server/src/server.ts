@@ -11,6 +11,7 @@ import {
   TokenCipher,
 } from "@calypsohq/elephant-mcp-server/kit";
 import { createRemoteJWKSet } from "jose";
+import { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import { summarizeRemindersArgs } from "./notices/RemindersUsageSummary.js";
 import { REMINDERS } from "./preset.js";
 import { RemindersEndpoint } from "./RemindersEndpoint.js";
@@ -63,6 +64,7 @@ export function composeRemindersServer(
         { summarize: summarizeRemindersArgs },
       )
     : undefined;
+  const firstRun = FirstRunRollout.fromEnv();
   return new HttpServer({
     endpoints: [
       new RemindersEndpoint({
@@ -74,6 +76,9 @@ export function composeRemindersServer(
         notices,
         // REMINDERS_NEW_PROTOCOL=on also answers the 2026-07-28 protocol.
         newProtocol: config.newProtocol,
+        // REMINDERS_FIRST_RUN=on puts the reminder first: a new person's is
+        // kept, and a card walks them through the one step left.
+        firstRun,
       }),
     ],
     metadata,

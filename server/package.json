@@ -1,6 +1,6 @@
 {
   "name": "@calypsohq/whatsapp-reminders-mcp-server",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "mcpName": "io.github.calypso-so/whatsapp-reminders-mcp-server",
   "description": "WhatsApp reminders MCP server. Tell ChatGPT, Claude or Cursor what and when, and Remind Me on WhatsApp by Calypso sends it to your own WhatsApp on time, with Done and Snooze buttons. Free to start.",
   "type": "module",
@@ -14,14 +14,15 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsc && node -e \"require('fs').chmodSync('dist/index.js', '755')\"",
-    "typecheck": "tsc --noEmit",
+    "build": "tsc && node scripts/build-card.mjs && node -e \"require('fs').chmodSync('dist/index.js', '755')\"",
+    "typecheck": "tsc --noEmit && tsc -p card",
     "start": "node dist/index.js",
     "test": "npm run build && node --test tests/*.test.mjs",
     "smoke": "node scripts/smoke-http.mjs",
-    "lint": "biome check --indent-style=space --indent-width=2 src scripts tests",
-    "format": "biome format --write --indent-style=space --indent-width=2 src scripts tests",
-    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run smoke"
+    "lint": "biome check --indent-style=space --indent-width=2 src card scripts tests",
+    "format": "biome format --write --indent-style=space --indent-width=2 src card scripts tests",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run smoke",
+    "card:preview": "tsc && node scripts/build-card.mjs --preview"
   },
   "keywords": [
     "mcp",
@@ -60,7 +61,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@calypsohq/elephant-mcp-server": "^2.0.1",
+    "@calypsohq/elephant-mcp-server": "^2.1.0",
     "dotenv": "^16.3.1",
     "jose": "^6.2.17",
     "qrcode": "^1.5.4",
@@ -68,11 +69,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^20.10.0",
     "@types/qrcode": "^1.5.6",
+    "esbuild": "^0.28.2",
     "jsqr": "^1.4.0",
     "pngjs": "^5.0.0",
-    "typescript": "^5.3.2"
+    "typescript": "^5.3.2",
+    "zod-for-card": "npm:zod@3.25.76"
   }
 }

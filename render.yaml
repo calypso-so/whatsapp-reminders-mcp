@@ -23,6 +23,17 @@ services:
       # "off" or unset, only the handshake protocol is answered.
       - key: REMINDERS_NEW_PROTOCOL
         value: "on"
+      # "on" puts the reminder first: a new person's reminder is kept until
+      # their WhatsApp number is known, and a card walks them through the one
+      # step left. It needs the API's own REMINDERS_FIRST_RUN. "off" or unset,
+      # the tools and their words are the ones of 0.3.0.
+      - key: REMINDERS_FIRST_RUN
+        value: "off"
+      # The apps told to lean on the first-run card, comma separated (for
+      # example "ChatGPT"). An app is named only after it was seen drawing
+      # the card. Set in the dashboard.
+      - key: REMINDERS_FIRST_RUN_CARD_HOSTS
+        sync: false
       # The same 32-byte key Calypso's authorization server seals grants with.
       # Unset, sign-in is off and only Calypso project keys are accepted.
       - key: REMINDERS_TOKEN_ENC_KEY

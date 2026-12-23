@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Remind Me</title>
+<style>
+  /* The host's own colours and type where it hands them over; these where it does not. */
+  :root {
+    --card-bg: var(--color-background-primary, #ffffff);
+    --card-surface: var(--color-background-secondary, #f4f4f5);
+    --card-fg: var(--color-text-primary, #18181b);
+    --card-muted: var(--color-text-secondary, #5f6368);
+    --card-border: var(--color-border-primary, #e4e4e7);
+    --card-outline: #c9c9cf;
+    --card-accent: #1daa61;
+    --card-danger: #c62828;
+    --card-radius: var(--border-radius-lg, 16px);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --card-bg: var(--color-background-primary, #1f1f1f);
+    --card-surface: var(--color-background-secondary, #2a2a2a);
+    --card-fg: var(--color-text-primary, #f4f4f5);
+    --card-muted: var(--color-text-secondary, #a1a1aa);
+    --card-border: var(--color-border-primary, #3f3f46);
+    --card-outline: #55555d;
+    --card-accent: #21c063;
+    --card-danger: #ff7b72;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--card-fg); -webkit-font-smoothing: antialiased; }
+  /* The card draws its own outline: the host is asked to add none. */
+  .card { display: flex; flex-wrap: wrap; background: var(--card-bg); border: 1px solid var(--card-outline); border-radius: var(--card-radius); overflow: hidden; }
+  h1, p { margin: 0; }
+  button { font: inherit; font-size: 15px; height: 44px; border-radius: 10px; padding: 0 16px; cursor: pointer; white-space: nowrap; border: 1px solid var(--card-outline); background: transparent; color: var(--card-fg); }
+  p { color: var(--card-muted); font-size: 14px; line-height: 1.5; }
+
+  /* One side says where the person stands and holds the one button. */
+  .about { flex: 1.4 1 280px; min-width: 0; padding: 22px 24px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+  .brand img { flex: none; width: 32px; height: 32px; border-radius: 8px; image-rendering: pixelated; background: var(--card-bg); border: 1px solid var(--card-border); }
+  .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px 5px 8px; border-radius: 999px; border: 1px solid var(--card-outline); background: var(--card-bg); color: var(--card-muted); }
+  .chip i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #d08700; }
+  .chip.is-busy i { background: #2f7fd6; animation: pulse 1.6s ease-in-out infinite; }
+  .chip.is-ok i { background: #25d366; }
+  .chip.is-off i { background: #8e8e93; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  /* The reminder itself comes first: it is what the person asked for. */
+  .reminder { background: var(--card-surface); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+  .reminder b { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .reminder .when { font-size: 14px; color: var(--card-fg); margin-top: 2px; }
+  .zone { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--card-muted); margin: -8px 0 14px; }
+  .zone button { height: auto; padding: 0; border: 0; background: none; font-size: 13px; color: var(--card-fg); text-decoration: underline; text-underline-offset: 2px; }
+  select { font: inherit; font-size: 13px; max-width: 100%; color: var(--card-fg); background: var(--card-bg); border: 1px solid var(--card-outline); border-radius: 8px; padding: 6px 8px; }
+
+  h1 { font-size: 18px; line-height: 1.3; font-weight: 600; margin-bottom: 6px; }
+  .note { margin-top: 8px; font-size: 13px; color: var(--card-fg); }
+  .note.is-problem { color: var(--card-danger); }
+
+  /* One row of one height, whatever it holds: nothing moves on a press. */
+  .actions { min-height: 44px; margin-top: 16px; }
+  .bar { height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 10px; background: var(--card-surface); font-size: 14px; color: var(--card-muted); }
+  .spin { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--card-outline); border-top-color: var(--card-fg); animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } .chip.is-busy i { animation: none; } }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 2px; }
+  #main { width: 100%; }
+  button.primary { background: var(--card-fg); border-color: var(--card-fg); color: var(--card-bg); font-weight: 600; }
+  .typed { font-size: 12px; word-break: break-all; margin-top: 8px; }
+  .reassure { font-size: 12px; margin-top: 12px; }
+
+  /* The other side is for a second screen: the phone points its camera here. */
+  .code { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px 22px; border-left: 1px solid var(--card-border); background: var(--card-surface); text-align: center; }
+  .code img { width: 168px; height: 168px; border-radius: 10px; background: #ffffff; padding: 6px; }
+  .code p { font-size: 13px; max-width: 220px; }
+  .code button { height: auto; padding: 0; border: 0; background: none; font-size: 13px; color: var(--card-fg); text-decoration: underline; text-underline-offset: 2px; }
+
+  @media (max-width: 520px) {
+    .code { border-left: 0; border-top: 1px solid var(--card-border); }
+  }
+  /* Last, so it wins over the layouts above: none of them is more specific. */
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="card" id="card" hidden>
+  <div class="about">
+    <div class="top">
+      <div class="brand"><img src="__CARD_LOGO__" alt="" /><span id="product"></span></div>
+      <span class="chip" id="chip" role="status"><i></i><span id="chipText"></span></span>
+    </div>
+
+    <div class="reminder" id="reminder" hidden>
+      <b id="what"></b>
+      <p class="when" id="when"></p>
+    </div>
+    <div class="zone" id="zoneRow" hidden>
+      <span id="zoneLine"></span>
+      <button id="change" type="button"></button>
+      <select id="zones" hidden></select>
+    </div>
+
+    <h1 id="title">Remind Me</h1>
+    <p id="body"></p>
+    <p class="note" id="note" role="status" hidden></p>
+
+    <div class="actions" id="actions">
+      <button class="primary" id="main" type="button"></button>
+      <div class="bar" id="busy" role="status" hidden><i class="spin" aria-hidden="true"></i><span id="busyText"></span></div>
+    </div>
+    <p class="typed" id="typed" hidden></p>
+    <p class="reassure" id="reassure" hidden></p>
+  </div>
+
+  <div class="code" id="code" hidden>
+    <img id="codeImage" alt="" />
+    <p id="camera"></p>
+    <button id="here" type="button"></button>
+  </div>
+</div>
+<script>__CARD_SCRIPT__</script>
+</body>
+</html>

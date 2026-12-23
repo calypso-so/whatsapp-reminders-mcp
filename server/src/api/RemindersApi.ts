@@ -101,11 +101,25 @@ export class RemindersApi {
     return this.send("GET", `/reminders${show ? `?show=${show}` : ""}`);
   }
 
-  /** Creates a reminder; `after` is an earlier, no longer pending one with the same words and time. */
-  create(reminder: NewReminder, after?: string): Promise<unknown> {
-    return this.send("POST", "/reminders", reminder, {
-      "Idempotency-Key": idempotencyKey(this.config.apiKey, reminder, after),
-    });
+  /**
+   * Creates a reminder; `after` is an earlier, no longer pending one with the
+   * same words and time. With `hold`, an account that has no number or no
+   * confirmed zone yet gets the reminder kept instead of a refusal, where the
+   * API keeps reminders.
+   */
+  create(
+    reminder: NewReminder,
+    after?: string,
+    hold = false,
+  ): Promise<unknown> {
+    return this.send(
+      "POST",
+      "/reminders",
+      hold ? { ...reminder, hold: true } : reminder,
+      {
+        "Idempotency-Key": idempotencyKey(this.config.apiKey, reminder, after),
+      },
+    );
   }
 
   update(id: string, changes: ReminderChanges): Promise<unknown> {

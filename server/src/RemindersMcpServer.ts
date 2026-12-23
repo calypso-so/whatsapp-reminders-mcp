@@ -1,5 +1,6 @@
 import {
   type CalypsoApiConfig,
+  CardRegistrar,
   type GrantFacts,
   GrantScopes,
   McpServer,
@@ -9,6 +10,7 @@ import {
   type UsageNotices,
 } from "@calypsohq/elephant-mcp-server/kit";
 import { RemindersApi } from "./api/RemindersApi.js";
+import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import { registerPrompts } from "./prompts.js";
 import type { RemindersContext } from "./tools/RemindersTool.js";
@@ -28,6 +30,8 @@ export type RemindersMcpServerOptions = {
   readonly grant?: GrantFacts;
   /** Told after each tool call. Absent (tests), nobody is told. */
   readonly notices?: UsageNotices;
+  /** Whether the reminder comes first. Absent, it does not. */
+  readonly firstRun?: FirstRunRollout;
 };
 
 /**
@@ -49,15 +53,22 @@ export function createRemindersMcpServer(
     },
     {
       capabilities: { logging: {} },
-      instructions: preset.instructionsFor(grant),
+      instructions:
+        options.firstRun?.instructions(preset.instructionsFor(grant)) ??
+        preset.instructionsFor(grant),
     },
   );
   const context: RemindersContext = {
     log: new ToolLogger(server, options.principal),
     api: new RemindersApi(options.api),
+    ...(options.grant?.clientName
+      ? { clientName: options.grant.clientName }
+      : {}),
   };
   const { notices } = options;
-  for (const tool of preset.toolsFor(grant)) {
+  const offered = preset.toolsFor(grant);
+  const tools = options.firstRun?.toolsFor(offered) ?? offered;
+  for (const tool of tools) {
     // Every call is reported once it has its result, with who made it.
     ToolRegistrar.register(
       server,
@@ -72,6 +83,9 @@ export function createRemindersMcpServer(
             grant: options.grant,
           })),
     );
+  }
+  for (const card of options.firstRun?.earlierCards(tools) ?? []) {
+    CardRegistrar.ensure(server, card);
   }
   registerPrompts(server);
   return server;

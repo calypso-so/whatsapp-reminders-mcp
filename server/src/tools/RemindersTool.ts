@@ -10,6 +10,8 @@ import { refusalFor } from "../refusals.js";
 export type RemindersContext = {
   readonly log: ToolLogger;
   readonly api: RemindersApi;
+  /** The name the caller's app registered with, when it signed in with one. */
+  readonly clientName?: string;
 };
 
 /** The hints of a tool that only looks. */

@@ -1,10 +1,25 @@
-import type { ToolArgs } from "@calypsohq/elephant-mcp-server/kit";
+import type { McpCard, ToolArgs } from "@calypsohq/elephant-mcp-server/kit";
 import { accountGap, gapWords } from "../accountStep.js";
 import type { NewReminder } from "../api/RemindersApi.js";
+import type { FirstRun } from "../firstRun/FirstRun.js";
+import {
+  firstRunPayload,
+  forCard,
+  reminderForCard,
+  stepOf,
+} from "../firstRun/FirstRunFacts.js";
+import {
+  keptOnCard,
+  keptWithMessage,
+  keptZoneOnCard,
+  keptZoneQuestion,
+} from "../firstRun/FirstRunWords.js";
 import { WRITE } from "../groups.js";
+import { linkQr } from "../link/LinkQr.js";
 import { plainDate, plainMoment, plainZone } from "../plainTime.js";
 import { ACCOUNT_REFUSALS, refusalCode, refusalSentence } from "../refusals.js";
 import { reminderOf } from "../reminderView.js";
+import { issueLink, validFor } from "./ConnectTool.js";
 import { dueLocal, repeat, text } from "./inputs.js";
 import {
   fieldsOf,
@@ -17,6 +32,27 @@ const inputSchema = { text, due_local: dueLocal, repeat };
 
 /** A reminder that is still to arrive. */
 const PENDING: ReadonlySet<unknown> = new Set(["scheduled", "sending"]);
+/** Kept for a person whose number or time zone is still missing. */
+const KEPT = "held";
+
+const DESCRIPTION = [
+  "Sets a reminder that arrives on the user's own WhatsApp at the time they asked for, with Done and Snooze buttons. `text` is what to be reminded of; `due_local` is the wall-clock time the user means in their own time zone, never UTC; `repeat` makes it come back daily, on weekdays, weekly, monthly or yearly.",
+  "",
+  "Returns `created`, the reminder (`id`, `due_local`, `due_utc`, `in`: how long from now, in words) and `next_step`, the words to read back to the user.",
+  "It needs a linked WhatsApp number and a confirmed time zone. When one is missing, or reminders are turned off or used up, nothing is created: `created` is false and `next_step` says what to do first.",
+  "A reminder goes to the user's own number only. It cannot message anyone else.",
+].join("\n");
+
+/** The same tool where the reminder comes first: a new user's is kept, not refused. */
+const FIRST_RUN_DESCRIPTION = [
+  "Sets a reminder that arrives on the user's own WhatsApp at the time they asked for, with Done and Snooze buttons. `text` is what to be reminded of; `due_local` is the wall-clock time the user means in their own time zone, never UTC; `repeat` makes it come back daily, on weekdays, weekly, monthly or yearly.",
+  "",
+  "Returns `created`, the reminder (`id`, `due_local`, `due_utc`, `in`: how long from now, in words) and `next_step`, the words to read back to the user.",
+  "It works for a new user too. When the user's WhatsApp number is not known yet, or their time zone is not confirmed, the reminder is kept instead: `created` is false, `kept` is true, and `next_step` says the one step left. A kept reminder is set the moment that step is done, so it is not asked for again.",
+  "With `on_card: true` a card beside the result holds that step, the time zone included, and updates by itself.",
+  "When reminders are turned off or used up nothing is created or kept: `created` is false and `next_step` says why.",
+  "A reminder goes to the user's own number only. It cannot message anyone else.",
+].join("\n");
 
 /**
  * How many earlier reminders with the same words and time, since cancelled
@@ -79,13 +115,16 @@ export function reminderSetWords(
 export class CreateReminderTool extends RemindersTool<typeof inputSchema> {
   readonly name = "reminders-create";
   readonly title = "Set a reminder";
-  readonly description = [
-    "Sets a reminder that arrives on the user's own WhatsApp at the time they asked for, with Done and Snooze buttons. `text` is what to be reminded of; `due_local` is the wall-clock time the user means in their own time zone, never UTC; `repeat` makes it come back daily, on weekdays, weekly, monthly or yearly.",
-    "",
-    "Returns `created`, the reminder (`id`, `due_local`, `due_utc`, `in`: how long from now, in words) and `next_step`, the words to read back to the user.",
-    "It needs a linked WhatsApp number and a confirmed time zone. When one is missing, or reminders are turned off or used up, nothing is created: `created` is false and `next_step` says what to do first.",
-    "A reminder goes to the user's own number only. It cannot message anyone else.",
-  ].join("\n");
+  readonly description: string;
+  override readonly card?: McpCard;
+
+  /** `firstRun`: a reminder asked for before the number is known is kept. */
+  constructor(private readonly firstRun?: FirstRun) {
+    super();
+    this.description = firstRun ? FIRST_RUN_DESCRIPTION : DESCRIPTION;
+    this.card = firstRun?.card;
+  }
+
   readonly inputSchema = inputSchema;
   readonly group = WRITE;
   readonly annotations = {
@@ -122,6 +161,9 @@ export class CreateReminderTool extends RemindersTool<typeof inputSchema> {
       };
     }
     const reminder = reminderOf(answer);
+    if (reminder.state === KEPT && this.firstRun) {
+      return this.kept(reminder, this.firstRun, context);
+    }
     const { usage } = fieldsOf(answer);
     const { month, created, included } = fieldsOf(usage);
     return {
@@ -144,16 +186,89 @@ export class CreateReminderTool extends RemindersTool<typeof inputSchema> {
     asked: NewReminder,
     context: RemindersContext,
   ): Promise<unknown> {
-    let answer = await context.api.create(asked);
+    const hold = Boolean(this.firstRun);
+    const standing = (state: unknown) => PENDING.has(state) || state === KEPT;
+    let answer = await context.api.create(asked, undefined, hold);
     for (let earlier = 0; earlier < MAX_EARLIER; earlier += 1) {
       const reminder = reminderOf(answer);
-      if (PENDING.has(reminder.state)) return answer;
-      answer = await context.api.create(asked, String(reminder.id));
+      if (standing(reminder.state)) return answer;
+      answer = await context.api.create(asked, String(reminder.id), hold);
     }
-    if (PENDING.has(reminderOf(answer).state)) return answer;
+    if (standing(reminderOf(answer).state)) return answer;
     throw new Error(
       "The same reminder was set and cancelled several times. Change its text or time a little and set it again.",
     );
+  }
+
+  /**
+   * The reminder was kept: the person has no number with us yet, or no
+   * confirmed zone. The answer carries the one step left. Where a card is
+   * drawn the card holds it; elsewhere the message to send is handed over
+   * with the answer, so the person is never sent to ask for it.
+   */
+  private async kept(
+    reminder: Record<string, unknown>,
+    firstRun: FirstRun,
+    context: RemindersContext,
+  ) {
+    const account = await context.api.account();
+    const shown = reminderForCard(reminder);
+    if (!shown) throw new Error("The answer carried no reminder.");
+    const onCard = firstRun.drawnBy(context.clientName);
+    const step = stepOf(account);
+    const facts = accountView(account);
+    const base = {
+      created: false,
+      kept: true,
+      id: reminder.id,
+      text: reminder.text,
+      due_local: reminder.due_local,
+      repeat: reminder.repeat,
+      on_card: onCard,
+    };
+    if (step === "zone") {
+      return {
+        json: {
+          ...base,
+          next_step: onCard
+            ? keptZoneOnCard(shown)
+            : keptZoneQuestion(shown, facts),
+        },
+        forCard: forCard(await firstRunPayload(account)),
+      };
+    }
+    if (onCard) {
+      // The card's button writes the message, so its time starts at the press.
+      return {
+        json: { ...base, next_step: keptOnCard(shown) },
+        forCard: forCard(await firstRunPayload(account)),
+      };
+    }
+    const { waLink, seconds, moment, locale } = await issueLink(
+      context.api,
+      undefined,
+      facts.locale,
+    );
+    return {
+      json: {
+        ...base,
+        wa_link: waLink,
+        valid_for_seconds: seconds,
+        next_step: keptWithMessage(
+          shown,
+          validFor(seconds),
+          locale ?? facts.locale,
+        ),
+      },
+      image: { data: await linkQr(waLink), mimeType: "image/png" as const },
+      forCard: forCard(
+        await firstRunPayload(account, {
+          step: moment === "messaged" ? "one_tap" : "waiting",
+          url: waLink,
+          secondsLeft: seconds,
+        }),
+      ),
+    };
   }
 
   /** The next step for an account that is not ready, from the account itself. */
