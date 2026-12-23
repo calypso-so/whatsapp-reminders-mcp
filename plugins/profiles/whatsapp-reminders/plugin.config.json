@@ -1,7 +1,7 @@
 {
   "$comment": "Remind Me on WhatsApp by Calypso for the ChatGPT plugin directory. Built and validated by Elephant's packaging tool (see ../../README.md); names are checked against ../../slugs.json.",
   "name": "whatsapp-reminders",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "WhatsApp reminders you set from ChatGPT. Say what and when in plain words, and the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. Set-up takes a minute, and it only messages you.",
   "author": {
     "name": "Calypso",
@@ -52,7 +52,7 @@
       {
         "name": "reminders-list",
         "title": "List reminders",
-        "summary": "lists the user's upcoming reminders, or the ones sent, failed or cancelled in the last 30 days, with local times and states."
+        "summary": "lists the user's upcoming reminders, or the ones sent, failed or cancelled in the last 30 days, with local times and states, and says in one sentence how many there are and which is next."
       },
       {
         "name": "reminders-update",
@@ -212,7 +212,7 @@
     "countries": [
       "ALL"
     ],
-    "releaseNotes": "1.1.0: your reminder comes first. Ask for a reminder and it is kept at once, with one step left: send a WhatsApp message that is already written, so we know your number. There are no set-up steps before your first reminder. WhatsApp reminders from ChatGPT: say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. It only messages you."
+    "releaseNotes": "1.2.0: your reminders at a glance. Ask what you have coming up and a card shows the next one on top, with how long until it arrives, and the rest by day. Also in this version: your first reminder comes before any set-up. WhatsApp reminders from ChatGPT: say what and when in plain words; the reminder arrives on your own WhatsApp on time, in your time zone, with Done and Snooze buttons. It only messages you."
   },
   "catalog": {
     "tools": [

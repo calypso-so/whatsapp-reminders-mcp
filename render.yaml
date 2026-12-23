@@ -34,6 +34,15 @@ services:
       # the card. Set in the dashboard.
       - key: REMINDERS_FIRST_RUN_CARD_HOSTS
         sync: false
+      # "on" brings a card beside reminders-list that lays the reminders out
+      # by day, with the next one on top. "off" or unset, the list is the one
+      # of 0.4.1.
+      - key: REMINDERS_LIST_CARD
+        value: "off"
+      # The apps told to lean on the list card, comma separated, named only
+      # after they were seen drawing it. Set in the dashboard.
+      - key: REMINDERS_LIST_CARD_HOSTS
+        sync: false
       # The same 32-byte key Calypso's authorization server seals grants with.
       # Unset, sign-in is off and only Calypso project keys are accepted.
       - key: REMINDERS_TOKEN_ENC_KEY

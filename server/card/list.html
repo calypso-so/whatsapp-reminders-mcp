@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Reminders</title>
+<style>
+  /* The host's own colours and type where it hands them over; these where it does not. */
+  :root {
+    --card-bg: var(--color-background-primary, #ffffff);
+    --card-surface: var(--color-background-secondary, #f4f4f5);
+    --card-fg: var(--color-text-primary, #18181b);
+    --card-muted: var(--color-text-secondary, #5f6368);
+    --card-border: var(--color-border-primary, #e4e4e7);
+    --card-outline: #c9c9cf;
+    --card-accent: #1daa61;
+    --card-danger: #c62828;
+    --card-radius: var(--border-radius-lg, 16px);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --card-bg: var(--color-background-primary, #1f1f1f);
+    --card-surface: var(--color-background-secondary, #2a2a2a);
+    --card-fg: var(--color-text-primary, #f4f4f5);
+    --card-muted: var(--color-text-secondary, #a1a1aa);
+    --card-border: var(--color-border-primary, #3f3f46);
+    --card-outline: #55555d;
+    --card-accent: #21c063;
+    --card-danger: #ff7b72;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; color: var(--card-fg); -webkit-font-smoothing: antialiased; }
+  h1, h2, p { margin: 0; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  button:focus-visible { outline: 2px solid var(--card-accent); outline-offset: 2px; border-radius: 6px; }
+  /* The card draws its own outline: the host is asked to add none. */
+  .card { background: var(--card-bg); border: 1px solid var(--card-outline); border-radius: var(--card-radius); padding: 20px 22px 16px; }
+
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; min-width: 0; }
+  .brand img { flex: none; width: 32px; height: 32px; border-radius: 8px; image-rendering: pixelated; background: var(--card-bg); border: 1px solid var(--card-border); }
+  .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { flex: none; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--card-outline); color: var(--card-muted); }
+
+  /* What is next comes first, and bigger: it is the answer to "what do I have?". */
+  .next { background: var(--card-surface); border-radius: 14px; padding: 14px 16px; margin-bottom: 6px; }
+  .next-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--card-muted); }
+  .soon { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .soon i { width: 7px; height: 7px; border-radius: 50%; background: var(--card-accent); }
+  .next-text { display: block; font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .next-when { font-size: 14px; color: var(--card-muted); margin-top: 2px; }
+
+  /* The rest reads like a day planner: the day, then time and words. */
+  .day { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--card-muted); padding: 14px 0 4px; }
+  .row { border-top: 1px solid var(--card-border); }
+  .day + .row { border-top: 0; }
+  .line { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 10px 0; font-size: 14px; line-height: 1.4; }
+  .time { flex: none; width: 76px; font-variant-numeric: tabular-nums; color: var(--card-muted); white-space: nowrap; }
+  .words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .text { overflow-wrap: anywhere; }
+  .repeat { font-size: 12px; color: var(--card-muted); }
+  .soon-small { flex: none; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dots { flex: none; width: 20px; text-align: right; font-size: 16px; line-height: 1; color: var(--card-muted); }
+  .line:hover .dots, .line[aria-expanded="true"] .dots { color: var(--card-fg); }
+  .status { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--card-muted); }
+  .status.is-ok { color: var(--card-accent); }
+  .status.is-bad { color: var(--card-danger); }
+
+  .acts { display: flex; gap: 8px; padding: 0 0 12px 88px; }
+  .acts-next { padding: 12px 0 0; }
+  .act { font-size: 13px; font-weight: 600; line-height: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--card-outline); }
+
+  .more { display: block; width: 100%; text-align: center; font-size: 13px; font-weight: 600; padding: 10px 0; border-top: 1px solid var(--card-border); }
+  .quiet { font-size: 12px; color: var(--card-muted); padding: 10px 0 0; }
+  .empty { padding: 6px 0 4px; }
+  .empty h1 { font-size: 18px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+  .empty p { font-size: 14px; line-height: 1.5; color: var(--card-muted); }
+
+  .foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); font-size: 12px; color: var(--card-muted); }
+  .foot button { font-size: 12px; font-weight: 600; color: var(--card-fg); text-decoration: underline; text-underline-offset: 2px; }
+
+  @media (max-width: 420px) {
+    .time { width: 68px; }
+    .acts { padding-left: 80px; }
+    .acts-next { padding-left: 0; }
+  }
+  /* Last, so it wins over the layouts above: none of them is more specific. */
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="card" id="card" hidden>
+  <div class="top">
+    <div class="brand"><img src="__CARD_LOGO__" alt="" /><span id="product"></span></div>
+    <span class="chip" id="chipText"></span>
+  </div>
+
+  <div class="next" id="next" hidden></div>
+  <div id="list" hidden></div>
+  <button class="more" id="more" type="button" hidden></button>
+  <p class="quiet" id="notListed" hidden></p>
+
+  <div class="empty" id="empty" hidden>
+    <h1 id="emptyTitle">Reminders</h1>
+    <p id="emptyBody"></p>
+  </div>
+
+  <div class="foot">
+    <span id="zone"></span>
+    <button id="other" type="button"></button>
+  </div>
+</div>
+<script>__CARD_SCRIPT__</script>
+</body>
+</html>

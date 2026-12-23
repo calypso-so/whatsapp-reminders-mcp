@@ -1,9 +1,9 @@
-// Builds the first-run card: one HTML file with its script, styles and logo
-// inside, in dist/firstRun/. A card loads nothing from outside, so everything
-// it needs has to be in its one file.
+// Builds the cards: each one HTML file with its script, styles and logo
+// inside, beside the code that serves it in dist/. A card loads nothing from
+// outside, so everything it needs has to be in its one file.
 //
-// With --preview it also builds dist/preview/first-run.html: the same page
-// driven by a stand-in host (card/dev/preview.ts), to look at in a browser.
+// With --preview it also builds dist/preview/: the same pages driven by a
+// stand-in host (card/dev/), to look at in a browser.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const logo = `data:image/png;base64,${readFileSync(
 const SAMPLE_LINK =
   "https://wa.me/17542879136?text=Send%20my%20reminders%20to%20this%20number%20%28RM-7K2M9Q%29";
 
-async function page(entry, define = {}) {
+async function page(html, entry, define = {}) {
   const bundle = await build({
     entryPoints: [path.join(server, "card", entry)],
     bundle: true,
@@ -42,28 +42,35 @@ async function page(entry, define = {}) {
     /<\/script/gi,
     "<\\/script",
   );
-  return readFileSync(path.join(server, "card", "first-run.html"), "utf8")
+  return readFileSync(path.join(server, "card", html), "utf8")
     .replace("__CARD_LOGO__", () => logo)
     .replace("__CARD_SCRIPT__", () => script);
 }
 
-function write(folder, html) {
+function write(folder, file, html) {
   mkdirSync(path.join(server, "dist", folder), { recursive: true });
-  const out = path.join(server, "dist", folder, "first-run.html");
+  const out = path.join(server, "dist", folder, file);
   writeFileSync(out, html);
   console.log(
-    `first-run card: ${(html.length / 1024).toFixed(0)} KB → ${path.relative(server, out)}`,
+    `${file}: ${(html.length / 1024).toFixed(0)} KB → ${path.relative(server, out)}`,
   );
 }
 
-write("firstRun", await page("firstRun.ts"));
+write(
+  "firstRun",
+  "first-run.html",
+  await page("first-run.html", "firstRun.ts"),
+);
+write("listCard", "list.html", await page("list.html", "list.ts"));
 if (preview) {
   const svg = await QRCode.toString(SAMPLE_LINK, { type: "svg", margin: 2 });
   write(
     "preview",
-    await page("dev/preview.ts", {
+    "first-run.html",
+    await page("first-run.html", "dev/preview.ts", {
       __SAMPLE_LINK__: JSON.stringify(SAMPLE_LINK),
       __SAMPLE_CODE__: JSON.stringify(svg),
     }),
   );
+  write("preview", "list.html", await page("list.html", "dev/list-preview.ts"));
 }

@@ -20,6 +20,8 @@ For "this week" or "today", list the upcoming ones and keep those whose `due_loc
 
 When the list is empty, say so and offer to set one.
 
+`summary` says in one sentence how many there are and which is next. With `on_card: true` a card beside the answer lists them by day, with the next one on top. Then say `summary` and stop: do not write the list again as text or as a table. The card's Change and Cancel buttons send the user's request as their next message; treat it like any other request to change or cancel.
+
 ## Change one
 
 1. Find the reminder with `reminders-list` and take its `id`. Never guess an id.

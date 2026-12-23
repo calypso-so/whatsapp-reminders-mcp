@@ -12,6 +12,7 @@ import {
 } from "@calypsohq/elephant-mcp-server/kit";
 import { createRemoteJWKSet } from "jose";
 import { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
+import { ListCardRollout } from "./listCard/ListCardRollout.js";
 import { summarizeRemindersArgs } from "./notices/RemindersUsageSummary.js";
 import { REMINDERS } from "./preset.js";
 import { RemindersEndpoint } from "./RemindersEndpoint.js";
@@ -65,6 +66,7 @@ export function composeRemindersServer(
       )
     : undefined;
   const firstRun = FirstRunRollout.fromEnv();
+  const listCard = ListCardRollout.fromEnv();
   return new HttpServer({
     endpoints: [
       new RemindersEndpoint({
@@ -79,6 +81,9 @@ export function composeRemindersServer(
         // REMINDERS_FIRST_RUN=on puts the reminder first: a new person's is
         // kept, and a card walks them through the one step left.
         firstRun,
+        // REMINDERS_LIST_CARD=on brings a card beside reminders-list that
+        // lays the reminders out by day.
+        listCard,
       }),
     ],
     metadata,

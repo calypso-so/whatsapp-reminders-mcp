@@ -1,6 +1,14 @@
-import type { ToolArgs } from "@calypsohq/elephant-mcp-server/kit";
+import type { McpCard, ToolArgs } from "@calypsohq/elephant-mcp-server/kit";
 import { z } from "zod";
 import { READ } from "../groups.js";
+import type { ListCardOffer } from "../listCard/ListCardRollout.js";
+import {
+  LIST_KEY,
+  type ListPayload,
+  type ListRow,
+  listRow,
+} from "../listCard/ListPayload.js";
+import { plainMoment } from "../plainTime.js";
 import { reminderView } from "../reminderView.js";
 import {
   fieldsOf,
@@ -19,6 +27,32 @@ const inputSchema = {
     ),
 };
 
+const DESCRIPTION =
+  "The user's reminders with their local times and states. `show: upcoming` (the default) lists the ones still to arrive, soonest first; `show: recent` lists the ones sent, failed or cancelled in the last 30 days, newest first. Each reminder has its `id`, `text`, `state`, `due_local` in `time_zone`, `repeat`, `in` (how long from now, for the ones still to come), whether the user tapped Done on it (`acknowledged`) and, for one that failed, why (`failure_note`). `pending_count` counts every reminder still to arrive, and `local_time_now` is the wall-clock time in the user's zone. 50 at most. It changes nothing. Use it before reminders-update or reminders-cancel to get the id.";
+
+/** The same tool with its card: the answer also says what the card shows. */
+const CARD_DESCRIPTION = `${DESCRIPTION} \`summary\` says in one sentence how many there are and which is next. With \`on_card: true\` a card beside the result lists them by day, so \`summary\` is all that needs saying and the list is not repeated in text.`;
+
+/** One sentence for the whole list: how many, and which is next. */
+export function listSummary(
+  show: "upcoming" | "recent",
+  rows: readonly ListRow[],
+  total: number,
+  nextIn: unknown,
+): string {
+  if (show === "recent") {
+    return rows.length === 0
+      ? "Nothing was sent or cancelled in the last 30 days."
+      : `${rows.length} reminder${rows.length === 1 ? "" : "s"} from the last 30 days.`;
+  }
+  const [next] = rows;
+  if (!next) return "Nothing is coming up.";
+  const when = plainMoment(next.dueLocal) ?? next.dueLocal;
+  const dueIn = typeof nextIn === "string" ? `, ${nextIn}` : "";
+  const count = `${total} upcoming reminder${total === 1 ? "" : "s"}`;
+  return `${count}. Next: "${next.text}", on ${when}${dueIn}.`;
+}
+
 /**
  * `reminders-list`: the person's reminders, with their local times.
  *
@@ -28,8 +62,16 @@ const inputSchema = {
 export class ListRemindersTool extends RemindersTool<typeof inputSchema> {
   readonly name = "reminders-list";
   readonly title = "List reminders";
-  readonly description =
-    "The user's reminders with their local times and states. `show: upcoming` (the default) lists the ones still to arrive, soonest first; `show: recent` lists the ones sent, failed or cancelled in the last 30 days, newest first. Each reminder has its `id`, `text`, `state`, `due_local` in `time_zone`, `repeat`, `in` (how long from now, for the ones still to come), whether the user tapped Done on it (`acknowledged`) and, for one that failed, why (`failure_note`). `pending_count` counts every reminder still to arrive, and `local_time_now` is the wall-clock time in the user's zone. 50 at most. It changes nothing. Use it before reminders-update or reminders-cancel to get the id.";
+  readonly description: string;
+  override readonly card?: McpCard;
+
+  /** `offer`: the list comes with a card that lays it out by day. */
+  constructor(private readonly offer?: ListCardOffer) {
+    super();
+    this.description = offer ? CARD_DESCRIPTION : DESCRIPTION;
+    this.card = offer?.card;
+  }
+
   readonly inputSchema = inputSchema;
   readonly group = READ;
   readonly annotations = READ_ONLY;
@@ -43,15 +85,38 @@ export class ListRemindersTool extends RemindersTool<typeof inputSchema> {
     if (!Array.isArray(read.reminders)) {
       throw new Error("The answer carried no reminders.");
     }
+    const show = read.show === "recent" || args.show === "recent";
+    const reminders = read.reminders.map(reminderView);
+    const answer = {
+      show: textOrNull(read.show) ?? args.show ?? "upcoming",
+      time_zone: textOrNull(read.time_zone),
+      local_time_now: textOrNull(read.local_time_now),
+      pending_count:
+        typeof read.pending_count === "number" ? read.pending_count : null,
+      reminders,
+    };
+    const { offer } = this;
+    if (!offer) return { json: answer };
+
+    const rows = read.reminders
+      .map(listRow)
+      .filter((row): row is ListRow => row !== undefined);
+    const zone = textOrNull(read.time_zone);
+    const total = show ? rows.length : (answer.pending_count ?? rows.length);
+    const payload: ListPayload = {
+      v: 1,
+      show: show ? "recent" : "upcoming",
+      total,
+      rows,
+      ...(zone ? { zone } : {}),
+    };
     return {
       json: {
-        show: textOrNull(read.show) ?? args.show ?? "upcoming",
-        time_zone: textOrNull(read.time_zone),
-        local_time_now: textOrNull(read.local_time_now),
-        pending_count:
-          typeof read.pending_count === "number" ? read.pending_count : null,
-        reminders: read.reminders.map(reminderView),
+        ...answer,
+        on_card: offer.drawnBy(context.clientName),
+        summary: listSummary(payload.show, rows, total, reminders[0]?.in),
       },
+      forCard: { [LIST_KEY]: payload },
     };
   }
 }

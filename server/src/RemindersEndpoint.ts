@@ -8,6 +8,7 @@ import {
   type UsageNotices,
 } from "@calypsohq/elephant-mcp-server/kit";
 import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
+import type { ListCardRollout } from "./listCard/ListCardRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import {
   createRemindersMcpServer,
@@ -26,6 +27,8 @@ export type RemindersEndpointOptions = {
   readonly newProtocol?: boolean;
   /** Whether the reminder comes first. Absent, it does not. */
   readonly firstRun?: FirstRunRollout;
+  /** Whether the list comes with a card. Absent, it does not. */
+  readonly listCard?: ListCardRollout;
 };
 
 /**
@@ -52,6 +55,7 @@ export class RemindersEndpoint extends StatelessMcpEndpoint<
       grant: credential.grant,
       notices: this.options.notices,
       firstRun: this.options.firstRun,
+      listCard: this.options.listCard,
     });
   }
 }

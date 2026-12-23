@@ -11,6 +11,7 @@ import {
 } from "@calypsohq/elephant-mcp-server/kit";
 import { RemindersApi } from "./api/RemindersApi.js";
 import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
+import type { ListCardRollout } from "./listCard/ListCardRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import { registerPrompts } from "./prompts.js";
 import type { RemindersContext } from "./tools/RemindersTool.js";
@@ -32,6 +33,8 @@ export type RemindersMcpServerOptions = {
   readonly notices?: UsageNotices;
   /** Whether the reminder comes first. Absent, it does not. */
   readonly firstRun?: FirstRunRollout;
+  /** Whether the list comes with a card. Absent, it does not. */
+  readonly listCard?: ListCardRollout;
 };
 
 /**
@@ -67,7 +70,8 @@ export function createRemindersMcpServer(
   };
   const { notices } = options;
   const offered = preset.toolsFor(grant);
-  const tools = options.firstRun?.toolsFor(offered) ?? offered;
+  const withFirstRun = options.firstRun?.toolsFor(offered) ?? offered;
+  const tools = options.listCard?.toolsFor(withFirstRun) ?? withFirstRun;
   for (const tool of tools) {
     // Every call is reported once it has its result, with who made it.
     ToolRegistrar.register(
@@ -84,7 +88,10 @@ export function createRemindersMcpServer(
           })),
     );
   }
-  for (const card of options.firstRun?.earlierCards(tools) ?? []) {
+  for (const card of [
+    ...(options.firstRun?.earlierCards(tools) ?? []),
+    ...(options.listCard?.earlierCards(tools) ?? []),
+  ]) {
     CardRegistrar.ensure(server, card);
   }
   registerPrompts(server);
