@@ -38,7 +38,7 @@ services:
       # by day, with the next one on top. "off" or unset, the list is the one
       # of 0.4.1.
       - key: REMINDERS_LIST_CARD
-        value: "off"
+        value: "on"
       # The apps told to lean on the list card, comma separated, named only
       # after they were seen drawing it. Set in the dashboard.
       - key: REMINDERS_LIST_CARD_HOSTS
