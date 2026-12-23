@@ -1,5 +1,6 @@
 import type { ToolArgs } from "@calypsohq/elephant-mcp-server/kit";
 import { z } from "zod";
+import { reminderForCard } from "../firstRun/FirstRunFacts.js";
 import { WRITE } from "../groups.js";
 import { plainClock, plainDay, plainZoneWithOffset } from "../plainTime.js";
 import { REFUSALS } from "../refusals.js";
@@ -95,6 +96,10 @@ export class SetTimeZoneTool extends RemindersTool<typeof inputSchema> {
     // A reminder kept for a person who only had the zone left is set by
     // this very save, where the API keeps reminders.
     const set = saved.held_set ? reminderView(saved.held_set) : undefined;
+    // One whose time had gone by was dropped by this save instead: nobody
+    // else tells the person, so the answer does.
+    const dropped = set ? undefined : reminderForCard(saved.held_passed);
+    const savedWords = zoneSavedWords(zone, offset, local, moved);
     return {
       json: {
         time_zone: zone,
@@ -103,9 +108,20 @@ export class SetTimeZoneTool extends RemindersTool<typeof inputSchema> {
         utc_offset: offset,
         reminders_moved: moved,
         ...(set ? { reminder: set } : {}),
+        ...(dropped
+          ? {
+              not_set: {
+                id: dropped.id,
+                text: dropped.text,
+                due_local: dropped.dueLocal,
+              },
+            }
+          : {}),
         next_step: set
           ? reminderSetWords(set)
-          : zoneSavedWords(zone, offset, local, moved),
+          : dropped
+            ? `${savedWords} Your reminder "${dropped.text}" was for a time that has gone by, so it was not set. Tell me a new time for it.`
+            : savedWords,
       },
     };
   }

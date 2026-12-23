@@ -569,6 +569,36 @@ test("confirming the zone in words sets a kept reminder and reads it back", asyn
   assert.match(answer.next_step, /^Set\. I will remind you on WhatsApp/);
 });
 
+test("confirming the zone in words says when the kept reminder's time had gone by", async () => {
+  answers["PUT /reminders/account/time-zone"] = {
+    body: {
+      time_zone: "America/Bogota",
+      time_zone_confirmed: true,
+      local_time_now: "2026-12-08T15:42",
+      utc_offset: "-05:00",
+      reminders_moved: 0,
+      held_set: null,
+      held_passed: KEPT,
+    },
+  };
+  const answer = json(
+    await call(await connect({ firstRun: ON }), "reminders-set-time-zone", {
+      time_zone: "America/Bogota",
+      confirmed_by_user: true,
+    }),
+  );
+  assert.equal(answer.reminder, undefined);
+  assert.deepEqual(answer.not_set, {
+    id: "kept1",
+    text: "Call mom",
+    due_local: "2026-12-07T09:00",
+  });
+  assert.match(
+    answer.next_step,
+    /Your reminder "Call mom" was for a time that has gone by, so it was not set\. Tell me a new time for it\.$/,
+  );
+});
+
 // -------------------------------------------------------------------- words
 
 /** Every string in a nest of copy. */

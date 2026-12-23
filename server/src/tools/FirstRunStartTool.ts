@@ -68,13 +68,16 @@ export class FirstRunStartTool extends RemindersTool<typeof inputSchema> {
     const before = fieldsOf(account);
     const kept = keptOf(account);
     let set: unknown;
+    let dropped: unknown;
     const zone = args.time_zone?.trim();
     if (
       zone &&
       (before.time_zone_confirmed !== true || before.time_zone !== zone)
     ) {
       // The press is the person's yes to the zone the card showed.
-      set = fieldsOf(await context.api.setTimeZone(zone, true)).held_set;
+      const saved = fieldsOf(await context.api.setTimeZone(zone, true));
+      set = saved.held_set;
+      dropped = saved.held_passed;
       account = await context.api.account();
     }
     const step = stepOf(account);
@@ -103,7 +106,10 @@ export class FirstRunStartTool extends RemindersTool<typeof inputSchema> {
         ? {}
         : reminder
           ? { step: "set" as const, reminder }
-          : { step: "passed" as const, reminder: kept };
+          : {
+              step: "passed" as const,
+              reminder: reminderForCard(dropped) ?? kept,
+            };
     const payload = await firstRunPayload(account, ended);
     return { json: { step: payload.step }, forCard: forCard(payload) };
   }
