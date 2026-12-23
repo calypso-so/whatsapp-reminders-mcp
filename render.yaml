@@ -28,7 +28,7 @@ services:
       # step left. It needs the API's own REMINDERS_FIRST_RUN. "off" or unset,
       # the tools and their words are the ones of 0.3.0.
       - key: REMINDERS_FIRST_RUN
-        value: "off"
+        value: "on"
       # The apps told to lean on the first-run card, comma separated (for
       # example "ChatGPT"). An app is named only after it was seen drawing
       # the card. Set in the dashboard.
