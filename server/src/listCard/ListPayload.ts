@@ -2,8 +2,11 @@
  * What the list card is handed, and how it reads it.
  *
  * `reminders-list` puts a `ListPayload` into its result's `_meta` under
- * `LIST_KEY`. Shared by the server and the page, so it imports nothing.
+ * `LIST_KEY`. Shared by the server and the page, so it imports nothing but
+ * the meter, which is as plain.
  */
+
+import { readUsageMeter, type UsageMeter } from "../planCard/PlanPayload.js";
 
 export const LIST_KEY = "reminder_list";
 
@@ -35,6 +38,8 @@ export type ListPayload = {
   /** Every reminder still to come, which may be more than the rows. */
   readonly total: number;
   readonly rows: readonly ListRow[];
+  /** The month's reminders, where the plan cards are on. */
+  readonly meter?: UsageMeter;
 };
 
 type Fields = Record<string, unknown>;
@@ -83,12 +88,14 @@ export function readListPayload(result: unknown): ListPayload | null {
     .filter((row): row is ListRow => row !== undefined);
   const zone = text(found.zone);
   const total = Number(found.total);
+  const meter = readUsageMeter(found.meter);
   return {
     v: 1,
     show: found.show,
     total: total >= rows.length ? Math.floor(total) : rows.length,
     rows,
     ...(zone ? { zone } : {}),
+    ...(meter ? { meter } : {}),
   };
 }
 

@@ -1,0 +1,298 @@
+/* The plan faces: the same markup and styles on every page that draws them
+     (card/plan.html), under names of their own so no page's rules reach them. */
+:root {
+  --plan-warm: #b45309;
+  --plan-done-bg: #e3f6ea;
+  --plan-done-fg: #0f7a3d;
+}
+:root[data-theme="dark"] {
+  --plan-warm: #f5a524;
+  --plan-done-bg: #12321f;
+  --plan-done-fg: #8be0ae;
+}
+.plan-card {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--card-bg);
+  border: 1px solid var(--card-outline);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+.plan-card h1 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.plan-card p {
+  margin: 0;
+  color: var(--card-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.plan-card button {
+  font: inherit;
+  height: auto;
+  margin: 0;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+}
+.plan-card button:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* One side says where the month stands: a word, a sentence and its numbers. */
+.plan-about {
+  flex: 1 1 240px;
+  min-width: 0;
+  background: var(--card-surface);
+  padding: 22px 24px;
+}
+.plan-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.plan-brand img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  image-rendering: pixelated;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+.plan-brand span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* On a line of its own, so it holds at any width. */
+.plan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 9px 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--card-outline);
+  background: var(--card-bg);
+  color: var(--card-muted);
+  margin-bottom: 10px;
+}
+.plan-chip i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--card-muted);
+}
+.plan-chip.is-hold i {
+  background: #f5a524;
+}
+.plan-chip.is-again i {
+  background: #25d366;
+}
+.plan-card .plan-sentence {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.plan-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--card-border);
+  font-size: 13px;
+  color: var(--card-muted);
+}
+.plan-value {
+  flex: none;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--card-fg);
+  font-variant-numeric: tabular-nums;
+}
+.plan-facts {
+  border-bottom: 1px solid var(--card-border);
+}
+/* Under the month's reminders, the bar closes the list in place of a line. */
+.plan-facts.has-bar {
+  border-bottom: 0;
+}
+.plan-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card-border);
+  overflow: hidden;
+}
+.plan-fill {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--card-fg);
+}
+.plan-facts.is-low .plan-fact:last-child .plan-value {
+  color: var(--plan-warm);
+}
+.plan-bar.is-low .plan-fill {
+  background: var(--plan-warm);
+}
+
+/* The other side holds the one thing to do about it. */
+.plan-stage {
+  flex: 1.45 1 300px;
+  min-width: 0;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 1px solid var(--card-border);
+}
+.plan-lead {
+  margin-bottom: 8px;
+}
+/* The plans, one to a row: what it holds, and what it costs. */
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+}
+.plan-row:first-child {
+  border-top: 1px solid var(--card-border);
+}
+.plan-what {
+  flex: 1;
+  min-width: 0;
+}
+.plan-what b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.plan-card .plan-what p {
+  font-size: 12px;
+}
+.plan-price {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.plan-row.is-small .plan-what b,
+.plan-row.is-small .plan-price {
+  color: var(--card-muted);
+}
+.plan-mark {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--plan-done-bg);
+  color: var(--plan-done-fg);
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.plan-mark.is-yours {
+  background: transparent;
+  color: var(--card-muted);
+  border: 1px solid var(--card-outline);
+}
+.plan-card .plan-primary {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--card-fg);
+  border: 1px solid var(--card-fg);
+  color: var(--card-bg);
+}
+.plan-card .plan-link {
+  min-height: 32px;
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--card-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.plan-foot {
+  margin-top: 8px;
+  text-align: center;
+}
+.plan-card .plan-foot p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* On again: a tick, the reminder the card kept, and the one button. */
+.plan-centre {
+  text-align: center;
+}
+.plan-tick {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--plan-done-bg);
+  color: var(--plan-done-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+.plan-tick svg {
+  width: 24px;
+  height: 24px;
+}
+.plan-kept {
+  background: var(--card-surface);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+}
+.plan-kept-text {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.plan-card .plan-shown {
+  font-size: 12px;
+  word-break: break-all;
+  margin-top: 6px;
+}
+
+@media (max-width: 560px) {
+  .plan-stage {
+    border-left: 0;
+    border-top: 1px solid var(--card-border);
+  }
+}

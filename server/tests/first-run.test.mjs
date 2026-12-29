@@ -192,14 +192,18 @@ test("on, three tools bring the card and two more are for the card alone", async
     /works for a new user too/,
   );
   assert.equal(client.getInstructions(), FIRST_RUN_INSTRUCTIONS);
-  // The card's page is served at the address the tools name.
+  // The card's page is served at the address the tools name, and at the
+  // address the page before it was published under: a host may still hold it.
+  const earlier = "ui://reminders/first-run-8c6744db631e.html";
   const { resources } = await client.listResources();
   assert.deepEqual(
     resources.map((resource) => resource.uri),
-    [CARD.uri],
+    [CARD.uri, earlier],
   );
-  const page = await client.readResource({ uri: CARD.uri });
-  assert.equal(page.contents[0].text, PAGE);
+  for (const uri of [CARD.uri, earlier]) {
+    const page = await client.readResource({ uri });
+    assert.equal(page.contents[0].text, PAGE);
+  }
   assert.match(CARD.uri, /^ui:\/\/reminders\/first-run-[0-9a-f]{12}\.html$/);
 });
 

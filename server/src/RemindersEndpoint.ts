@@ -9,6 +9,7 @@ import {
 } from "@calypsohq/elephant-mcp-server/kit";
 import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import type { ListCardRollout } from "./listCard/ListCardRollout.js";
+import type { PlanCardRollout } from "./planCard/PlanCardRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import {
   createRemindersMcpServer,
@@ -29,6 +30,8 @@ export type RemindersEndpointOptions = {
   readonly firstRun?: FirstRunRollout;
   /** Whether the list comes with a card. Absent, it does not. */
   readonly listCard?: ListCardRollout;
+  /** Whether the cards show how the plan stands. Absent, they do not. */
+  readonly planCards?: PlanCardRollout;
 };
 
 /**
@@ -56,6 +59,7 @@ export class RemindersEndpoint extends StatelessMcpEndpoint<
       notices: this.options.notices,
       firstRun: this.options.firstRun,
       listCard: this.options.listCard,
+      planCards: this.options.planCards,
     });
   }
 }

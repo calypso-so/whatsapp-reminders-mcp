@@ -3,13 +3,14 @@ import {
   applyDocumentTheme,
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
+import { PlanLink } from "./PlanLink.js";
 
 /**
  * The list card's way to the host. The only file of that card that knows
  * the host's protocol (MCP Apps), and it leaves the protocol itself to the
- * official client. The card calls no tool: all it asks of a host is the
- * result it was drawn for, the theme, the language, and to pass on a
- * message the person pressed.
+ * official client. All the list asks of a host is the result it was drawn
+ * for, the theme, the language, and to pass on a message the person
+ * pressed; the plan faces on the same page ask a little more (`plan`).
  */
 export class ListHost {
   private readonly app = new App(
@@ -18,6 +19,9 @@ export class ListHost {
     // The card's height follows its content; the client reports it.
     { autoResize: true },
   );
+
+  /** What the plan faces ask, on this page's own connection. */
+  readonly plan = new PlanLink(this.app);
 
   /** The result the host hands the card: now, or one it kept. */
   onDelivered: (result: unknown) => void = () => {};
@@ -33,15 +37,8 @@ export class ListHost {
   }
 
   /** Sent as the person's own next message, and only on their press. */
-  async say(text: string): Promise<void> {
-    try {
-      await this.app.sendMessage({
-        role: "user",
-        content: [{ type: "text", text }],
-      });
-    } catch {
-      // A host that takes no messages from a card leaves the button without effect.
-    }
+  say(text: string): Promise<void> {
+    return this.plan.say(text);
   }
 
   /** The device's own time zone, as its clock is set. */

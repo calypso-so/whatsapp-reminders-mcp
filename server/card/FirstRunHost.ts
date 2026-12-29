@@ -6,6 +6,7 @@ import {
 import type { FirstRunHost as CardHost } from "../src/firstRun/FirstRunController.js";
 import { type DeviceSigns, onAPhone } from "../src/firstRun/FirstRunDevice.js";
 import { START_TOOL, WATCH_TOOL } from "../src/firstRun/FirstRunPayload.js";
+import { PlanLink } from "./PlanLink.js";
 
 /** How long one call to the server may take before the card counts it as failed. */
 const CALL_TIMEOUT_MS = 30_000;
@@ -22,6 +23,9 @@ export class FirstRunHost implements CardHost {
     // The card's height follows its content; the client reports it.
     { autoResize: true },
   );
+
+  /** What the plan faces ask, on this page's own connection. */
+  readonly plan = new PlanLink(this.app);
 
   /** Where the host says it runs, when it says. */
   private platform: string | undefined;
@@ -54,13 +58,8 @@ export class FirstRunHost implements CardHost {
   }
 
   /** True when the host opened the link; false when it would not or could not. */
-  async openLink(url: string): Promise<boolean> {
-    try {
-      const { isError } = await this.app.openLink({ url });
-      return !isError;
-    } catch {
-      return false;
-    }
+  openLink(url: string): Promise<boolean> {
+    return this.plan.open(url);
   }
 
   tell(text: string): void {

@@ -10,8 +10,10 @@ import { REMINDERS_ORIGIN } from "../firstRun/FirstRunCard.js";
  *
  * It lays the reminders out like a day planner: the next one on top with how
  * long until it arrives, the rest under their days. A row's Change and
- * Cancel ask the assistant in the person's own words; the card itself calls
- * no tool and reaches nothing, so its list of origins stays empty.
+ * Cancel ask the assistant in the person's own words. The same page draws
+ * the plan faces (how the month's reminders stand), which call one tool
+ * that only reads; the page reaches nothing else, so its list of origins
+ * stays empty.
  *
  * The page is built into `dist/listCard/list.html`
  * (`scripts/build-card.mjs`). Its address carries a fingerprint of the page:
@@ -19,7 +21,10 @@ import { REMINDERS_ORIGIN } from "../firstRun/FirstRunCard.js";
  */
 
 /** The fingerprints of the pages published before this one (see `FirstRunCard`). */
-const EARLIER_FINGERPRINTS: readonly string[] = [];
+const EARLIER_FINGERPRINTS: readonly string[] = [
+  // 0.5.0: the list alone, before the page also drew the plan.
+  "30efad040928",
+];
 
 const address = (fingerprint: string) =>
   `ui://reminders/list-${fingerprint}.html`;

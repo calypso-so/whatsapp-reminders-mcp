@@ -80,6 +80,16 @@ export class RemindersApi {
     return this.send("GET", "/reminders/account");
   }
 
+  /**
+   * The account with the month ahead in its `usage`: what is set now sends
+   * a month, the plan that covers it and the plans on offer. Asked for by
+   * name because it costs the API one more read; only a caller that shows
+   * the plan asks.
+   */
+  accountWithPlan(): Promise<unknown> {
+    return this.send("GET", "/reminders/account?plan=1");
+  }
+
   /** A link the person sends from their own WhatsApp. The same one while it is live. */
   link(locale?: LinkLocale): Promise<unknown> {
     return this.send(

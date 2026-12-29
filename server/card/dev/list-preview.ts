@@ -4,7 +4,9 @@ import {
   type ListRow,
   readListPayload,
 } from "../../src/listCard/ListPayload.js";
+import { readPlanPayload } from "../../src/planCard/PlanPayload.js";
 import { ListView } from "../ListView.js";
+import { PlanStandIn } from "./plan-standin.js";
 
 /**
  * The list card with a stand-in for the host, to look at in a browser. Never
@@ -15,6 +17,12 @@ import { ListView } from "../ListView.js";
  *   &n=0..20                how many reminders
  *   &lang=es|pt             the app's language
  *   &theme=dark
+ *   &plan=healthy|low|limit|limit_paid|moved|nothing   how the month stands
+ *
+ * Above the card, a picker changes how the month stands for the answers
+ * that follow, and three buttons ask what a person would: for the list,
+ * about the plan, and for a reminder (answered with the plan only when none
+ * are left).
  */
 
 const asked = new URLSearchParams(location.search);
@@ -78,15 +86,47 @@ const payload: ListPayload = {
   rows,
 };
 
+/** What a press did, where it can be seen: the console and the tab's title. */
+const log = (line: string) => {
+  console.log(line);
+  document.title = line;
+};
+
+const standIn = new PlanStandIn(ask("plan"), log);
 const view = new ListView(
   {
-    say: (text) => {
-      console.log("said:", text);
-      document.title = text;
-    },
+    say: (text) => log(`said: ${text}`),
     zone: () => zone,
+    pressed: (press) => log(`pressed: ${press}`),
   },
   () => Date.now(),
 );
+
+/** Hands a result to the page the way the card's own script does. */
+function deliver(result: unknown): void {
+  const plan = readPlanPayload(result);
+  standIn.view.show(plan);
+  view.show(plan ? null : readListPayload(result));
+}
+
+/** The list as the server answers it: the plan where none are left, else the rows and the meter. */
+function list(): void {
+  deliver(
+    standIn.onHold
+      ? standIn.result()
+      : { _meta: { [LIST_KEY]: { ...payload, meter: standIn.meter() } } },
+  );
+}
+
+standIn.controls({
+  "Show the list": list,
+  "Ask about the plan": () => deliver(standIn.result()),
+  "Ask for a reminder": () => {
+    const answer = standIn.asked();
+    if (answer) deliver(answer);
+    else log("There is room: the reminder would be set, with no plan card.");
+  },
+});
 view.setLocale(ask("lang"));
-view.show(readListPayload({ _meta: { [LIST_KEY]: payload } }));
+standIn.view.setLocale(ask("lang"));
+list();

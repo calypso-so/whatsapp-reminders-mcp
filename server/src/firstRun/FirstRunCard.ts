@@ -27,7 +27,10 @@ export const REMINDERS_ORIGIN = "https://reminders.calypso.so";
  * was ever published keeps answering, with the page of today: when the page
  * changes, the fingerprint it had goes on this list.
  */
-const EARLIER_FINGERPRINTS: readonly string[] = [];
+const EARLIER_FINGERPRINTS: readonly string[] = [
+  // 0.5.0: the first reminder alone, before the page also drew the plan.
+  "8c6744db631e",
+];
 
 const address = (fingerprint: string) =>
   `ui://reminders/first-run-${fingerprint}.html`;

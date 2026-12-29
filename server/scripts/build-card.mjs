@@ -2,6 +2,9 @@
 // inside, beside the code that serves it in dist/. A card loads nothing from
 // outside, so everything it needs has to be in its one file.
 //
+// The plan faces are drawn on every page: their markup and styles are kept
+// once (card/plan.html, card/plan.css) and put into each page here.
+//
 // With --preview it also builds dist/preview/: the same pages driven by a
 // stand-in host (card/dev/), to look at in a browser.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -16,6 +19,9 @@ const preview = process.argv.includes("--preview");
 const logo = `data:image/png;base64,${readFileSync(
   path.join(server, "..", "assets", "icon.png"),
 ).toString("base64")}`;
+
+const planFaces = readFileSync(path.join(server, "card", "plan.html"), "utf8");
+const planStyles = readFileSync(path.join(server, "card", "plan.css"), "utf8");
 
 /** A sample of the message to send, for the stand-in host only. */
 const SAMPLE_LINK =
@@ -43,6 +49,8 @@ async function page(html, entry, define = {}) {
     "<\\/script",
   );
   return readFileSync(path.join(server, "card", html), "utf8")
+    .replace("  /* __PLAN_STYLES__ */", () => planStyles.trimEnd())
+    .replace("__PLAN_FACES__", () => planFaces.trimEnd())
     .replace("__CARD_LOGO__", () => logo)
     .replace("__CARD_SCRIPT__", () => script);
 }

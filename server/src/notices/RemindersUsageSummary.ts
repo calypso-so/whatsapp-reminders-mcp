@@ -2,10 +2,13 @@ import type {
   ToolSummarizer,
   UsageField,
 } from "@calypsohq/elephant-mcp-server/kit";
+import { planFields } from "./PlanOutcome.js";
+import { outcomeOf } from "./ToolOutcomes.js";
 
 /**
- * How the operator channel reads a Remind Me tool call: the caller's own
- * inputs, in a fixed order, under plain labels. Nothing from a result.
+ * How the operator channel reads a Remind Me tool call: what the tool found
+ * about the plan, when it recorded that, then the caller's own inputs, in a
+ * fixed order, under plain labels. Nothing else from a result.
  *
  * A reminder's text is personal: it is what someone wants to be reminded of.
  * It never reaches the channel. The post says how long it was and nothing
@@ -52,7 +55,8 @@ export const summarizeRemindersArgs: ToolSummarizer = (tool, args) => {
     args && typeof args === "object" && !Array.isArray(args)
       ? (args as Record<string, unknown>)
       : {};
-  const fields: UsageField[] = [];
+  const outcome = outcomeOf(args);
+  const fields: UsageField[] = outcome ? planFields(outcome) : [];
   for (const [key, label] of LABELS) {
     const value = shown(input[key]);
     if (value) fields.push({ label, value });

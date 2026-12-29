@@ -4,6 +4,7 @@ import {
   type ToolLogger,
 } from "@calypsohq/elephant-mcp-server/kit";
 import type { RemindersApi } from "../api/RemindersApi.js";
+import type { ToolOutcomes } from "../notices/ToolOutcomes.js";
 import { refusalFor } from "../refusals.js";
 
 /** What every tool is handed for one request: a logger, and the caller's reminders API. */
@@ -12,6 +13,13 @@ export type RemindersContext = {
   readonly api: RemindersApi;
   /** The name the caller's app registered with, when it signed in with one. */
   readonly clientName?: string;
+  /** Where a tool notes what it found, for the operator channel. */
+  readonly outcomes?: ToolOutcomes;
+  /**
+   * The plan cards are on: answers that speak of the month's reminders also
+   * carry how the plan stands. Absent, every answer is the one before them.
+   */
+  readonly planCards?: true;
 };
 
 /** The hints of a tool that only looks. */

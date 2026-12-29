@@ -3,6 +3,8 @@ import type { FirstRunLocale } from "../src/firstRun/FirstRunPayload.js";
 import { LIST_COPY } from "../src/listCard/ListCopy.js";
 import { type FaceRow, listFace } from "../src/listCard/ListFace.js";
 import type { ListPayload } from "../src/listCard/ListPayload.js";
+import type { FaceMeter } from "../src/planCard/PlanFace.js";
+import type { PlanPress } from "../src/planCard/PlanPayload.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string): T =>
   document.getElementById(id) as T;
@@ -18,10 +20,14 @@ function make<K extends keyof HTMLElementTagNameMap>(
   return made;
 }
 
-/** What the page asks of whoever holds it: pass a message on, and the device's zone. */
+/**
+ * What the page asks of whoever holds it: pass a message on, the device's
+ * zone, and a word to the server when a button of the plan is pressed.
+ */
 export type ListDoor = {
   say(text: string): void;
   zone(): string | undefined;
+  pressed(press: PlanPress): void;
 };
 
 /**
@@ -35,6 +41,8 @@ export class ListView {
   private showAll = false;
   /** The row whose Change and Cancel are on show. */
   private openRow: string | undefined;
+  /** What "Which plan fits me?" sends, as the meter on show words it. */
+  private askPlan: string | undefined;
 
   constructor(
     private readonly door: ListDoor,
@@ -43,6 +51,11 @@ export class ListView {
     el("more").addEventListener("click", () => {
       this.showAll = true;
       this.again();
+    });
+    el("whichPlan").addEventListener("click", () => {
+      if (!this.askPlan) return;
+      this.door.pressed("which_plan");
+      this.door.say(this.askPlan);
     });
     el("other").addEventListener("click", () => {
       if (!this.payload) return;
@@ -81,6 +94,7 @@ export class ListView {
     el("product").textContent = copy.product;
     el("chipText").textContent = face.chip;
     el("chipText").hidden = !face.chip;
+    this.meter(face.meter);
 
     const hero = el("next");
     hero.hidden = !face.next;
@@ -111,6 +125,20 @@ export class ListView {
       .join(" · ");
     el("other").textContent =
       face.show === "upcoming" ? copy.seeRecent : copy.seeUpcoming;
+  }
+
+  /** The month's reminders: a line, a bar and, once few are left, what to do. */
+  private meter(meter: FaceMeter | undefined): void {
+    el("meter").hidden = !meter;
+    this.askPlan = meter?.ask?.say;
+    if (!meter) return;
+    el("meter").classList.toggle("is-low", meter.low);
+    el("meterLine").textContent = `${meter.label} · ${meter.value}`;
+    el("meterFill").style.width = `${Math.round(meter.share * 100)}%`;
+    el("meterNote").hidden = !meter.note;
+    el("meterNote").textContent = meter.note ?? "";
+    el("whichPlan").hidden = !meter.ask;
+    el("whichPlan").textContent = meter.ask?.label ?? "";
   }
 
   /** The next reminder, on top: its words first, then when, then how long. */

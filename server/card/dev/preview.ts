@@ -7,7 +7,9 @@ import {
   type FirstRunPayload,
   type FirstRunStep,
 } from "../../src/firstRun/FirstRunPayload.js";
+import { readPlanPayload } from "../../src/planCard/PlanPayload.js";
 import { FirstRunView } from "../FirstRunView.js";
+import { PlanStandIn } from "./plan-standin.js";
 
 /**
  * The card with a stand-in for the host, to look at in a browser. Never
@@ -21,6 +23,8 @@ import { FirstRunView } from "../FirstRunView.js";
  *   &alone=1        with no reminder kept
  *   &end=set|not_me|passed   how the wait ends (default set)
  *   &when=2026-12-24T09:00   the reminder's time
+ *   &plan=limit|limit_paid   a reminder asked for with none left this month:
+ *                            the plan faces, on this page
  */
 
 declare const __SAMPLE_LINK__: string;
@@ -112,17 +116,26 @@ const controller: FirstRunController = new FirstRunController(
 const view: FirstRunView = new FirstRunView(controller, () => Date.now());
 controller.setLocale(ask("lang"));
 const first = (ask("step") ?? "send") as FirstRunStep;
-controller.show(
-  payload(
-    first,
-    first === "waiting" || first === "one_tap"
-      ? {
-          link: {
-            secondsLeft: 900,
-            url: __SAMPLE_LINK__,
-            svg: __SAMPLE_CODE__,
-          },
-        }
-      : {},
-  ),
-);
+const standIn = new PlanStandIn(ask("plan"), (line) => console.log(line));
+standIn.view.setLocale(ask("lang"));
+const kept = ask("plan") ? readPlanPayload(standIn.asked()) : null;
+if (kept) {
+  // The picker says what the card's own look finds next.
+  standIn.controls({});
+  standIn.view.show(kept);
+} else {
+  controller.show(
+    payload(
+      first,
+      first === "waiting" || first === "one_tap"
+        ? {
+            link: {
+              secondsLeft: 900,
+              url: __SAMPLE_LINK__,
+              svg: __SAMPLE_CODE__,
+            },
+          }
+        : {},
+    ),
+  );
+}

@@ -12,6 +12,9 @@ import {
 import { RemindersApi } from "./api/RemindersApi.js";
 import type { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import type { ListCardRollout } from "./listCard/ListCardRollout.js";
+import { planNews } from "./notices/PlanOutcome.js";
+import { outcomeOf, ToolOutcomes } from "./notices/ToolOutcomes.js";
+import type { PlanCardRollout } from "./planCard/PlanCardRollout.js";
 import type { RemindersMcpTool } from "./preset.js";
 import { registerPrompts } from "./prompts.js";
 import type { RemindersContext } from "./tools/RemindersTool.js";
@@ -35,6 +38,8 @@ export type RemindersMcpServerOptions = {
   readonly firstRun?: FirstRunRollout;
   /** Whether the list comes with a card. Absent, it does not. */
   readonly listCard?: ListCardRollout;
+  /** Whether the cards show how the plan stands. Absent, they do not. */
+  readonly planCards?: PlanCardRollout;
 };
 
 /**
@@ -61,17 +66,21 @@ export function createRemindersMcpServer(
         preset.instructionsFor(grant),
     },
   );
+  const outcomes = new ToolOutcomes();
   const context: RemindersContext = {
     log: new ToolLogger(server, options.principal),
     api: new RemindersApi(options.api),
+    outcomes,
     ...(options.grant?.clientName
       ? { clientName: options.grant.clientName }
       : {}),
+    ...(options.planCards?.on ? { planCards: true } : {}),
   };
   const { notices } = options;
   const offered = preset.toolsFor(grant);
   const withFirstRun = options.firstRun?.toolsFor(offered) ?? offered;
-  const tools = options.listCard?.toolsFor(withFirstRun) ?? withFirstRun;
+  const withList = options.listCard?.toolsFor(withFirstRun) ?? withFirstRun;
+  const tools = options.planCards?.toolsFor(withList) ?? withList;
   for (const tool of tools) {
     // Every call is reported once it has its result, with who made it.
     ToolRegistrar.register(
@@ -79,18 +88,26 @@ export function createRemindersMcpServer(
       tool,
       context,
       notices &&
-        ((report) =>
+        ((report) => {
+          // What a tool found about the plan travels beside the caller's inputs.
+          const args = outcomes.attach(report.args);
+          // A card on hold looks every few seconds. A look that found
+          // nothing new is not posted; room found again is, and a failed one.
+          if (report.outcome === "ok" && !planNews(outcomeOf(args))) return;
           notices.toolCalled({
             ...report,
+            args,
             principal: options.principal,
             scopes: options.scopes ?? [],
             grant: options.grant,
-          })),
+          });
+        }),
     );
   }
   for (const card of [
     ...(options.firstRun?.earlierCards(tools) ?? []),
     ...(options.listCard?.earlierCards(tools) ?? []),
+    ...(options.planCards?.earlierCards(tools) ?? []),
   ]) {
     CardRegistrar.ensure(server, card);
   }

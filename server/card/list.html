@@ -44,6 +44,15 @@
   .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chip { flex: none; white-space: nowrap; font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--card-outline); color: var(--card-muted); }
 
+  /* The month's reminders: one quiet line and a thin bar, amber once few are left. */
+  .meter { margin: -6px 0 14px; }
+  .meter-line { font-size: 12px; color: var(--card-muted); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .meter-bar { height: 3px; border-radius: 2px; background: var(--card-border); overflow: hidden; }
+  .meter-fill { display: block; height: 3px; border-radius: 2px; background: var(--card-muted); }
+  .meter.is-low .meter-line { color: var(--plan-warm); font-weight: 600; }
+  .meter.is-low .meter-fill { background: var(--plan-warm); }
+  .meter-note { font-size: 13px; line-height: 1.45; margin: 10px 0 8px; }
+
   /* What is next comes first, and bigger: it is the answer to "what do I have?". */
   .next { background: var(--card-surface); border-radius: 14px; padding: 14px 16px; margin-bottom: 6px; }
   .next-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
@@ -87,6 +96,7 @@
     .acts { padding-left: 80px; }
     .acts-next { padding-left: 0; }
   }
+  /* __PLAN_STYLES__ */
   /* Last, so it wins over the layouts above: none of them is more specific. */
   [hidden] { display: none; }
 </style>
@@ -96,6 +106,13 @@
   <div class="top">
     <div class="brand"><img src="__CARD_LOGO__" alt="" /><span id="product"></span></div>
     <span class="chip" id="chipText"></span>
+  </div>
+
+  <div class="meter" id="meter" hidden>
+    <p class="meter-line" id="meterLine"></p>
+    <div class="meter-bar"><i class="meter-fill" id="meterFill"></i></div>
+    <p class="meter-note" id="meterNote" hidden></p>
+    <button class="act" id="whichPlan" type="button" hidden></button>
   </div>
 
   <div class="next" id="next" hidden></div>
@@ -113,6 +130,7 @@
     <button id="other" type="button"></button>
   </div>
 </div>
+__PLAN_FACES__
 <script>__CARD_SCRIPT__</script>
 </body>
 </html>

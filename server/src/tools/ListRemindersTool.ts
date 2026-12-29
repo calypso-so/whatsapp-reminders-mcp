@@ -8,7 +8,9 @@ import {
   type ListRow,
   listRow,
 } from "../listCard/ListPayload.js";
+import { meterShown } from "../notices/PlanOutcome.js";
 import { plainMoment } from "../plainTime.js";
+import { PlanStanding } from "../planCard/PlanStanding.js";
 import { reminderView } from "../reminderView.js";
 import {
   fieldsOf,
@@ -81,7 +83,12 @@ export class ListRemindersTool extends RemindersTool<typeof inputSchema> {
     args: ToolArgs<typeof inputSchema>,
     context: RemindersContext,
   ) {
-    const read = fieldsOf(await context.api.list(args.show));
+    const { offer } = this;
+    const [listed, standing] = await Promise.all([
+      context.api.list(args.show),
+      offer ? this.standing(context) : undefined,
+    ]);
+    const read = fieldsOf(listed);
     if (!Array.isArray(read.reminders)) {
       throw new Error("The answer carried no reminders.");
     }
@@ -95,7 +102,6 @@ export class ListRemindersTool extends RemindersTool<typeof inputSchema> {
         typeof read.pending_count === "number" ? read.pending_count : null,
       reminders,
     };
-    const { offer } = this;
     if (!offer) return { json: answer };
 
     const rows = read.reminders
@@ -103,20 +109,52 @@ export class ListRemindersTool extends RemindersTool<typeof inputSchema> {
       .filter((row): row is ListRow => row !== undefined);
     const zone = textOrNull(read.time_zone);
     const total = show ? rows.length : (answer.pending_count ?? rows.length);
+    const onCard = offer.drawnBy(context.clientName);
+    const summary = listSummary(
+      show ? "recent" : "upcoming",
+      rows,
+      total,
+      reminders[0]?.in,
+    );
+    if (standing?.onHold) {
+      // Nothing more can be set this month: the card says so, and how the
+      // plan stands, where it would have listed. The words still say both.
+      const plan = standing.noted(context, args).fields(onCard);
+      return {
+        json: { ...answer, ...plan, summary: `${summary} ${plan.summary}` },
+        forCard: standing.forCard(),
+      };
+    }
+    const meter = standing?.meter;
+    if (meter) context.outcomes?.record(args, meterShown(meter));
     const payload: ListPayload = {
       v: 1,
       show: show ? "recent" : "upcoming",
       total,
       rows,
       ...(zone ? { zone } : {}),
+      ...(meter ? { meter } : {}),
     };
     return {
-      json: {
-        ...answer,
-        on_card: offer.drawnBy(context.clientName),
-        summary: listSummary(payload.show, rows, total, reminders[0]?.in),
-      },
+      json: { ...answer, on_card: onCard, summary },
       forCard: { [LIST_KEY]: payload },
     };
+  }
+
+  /**
+   * How the month and the plan stand, where the plan cards are on. Asked
+   * beside the list, and a failure costs the card its line, never the list.
+   * It is the one read of the account this tool makes, so it is the plan's
+   * own: the same answer serves the line and, at the limit, the plan faces.
+   */
+  private async standing(
+    context: RemindersContext,
+  ): Promise<PlanStanding | undefined> {
+    if (!context.planCards) return undefined;
+    try {
+      return await PlanStanding.read(context);
+    } catch {
+      return undefined;
+    }
   }
 }

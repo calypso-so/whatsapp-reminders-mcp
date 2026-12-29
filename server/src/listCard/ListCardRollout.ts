@@ -10,6 +10,11 @@ export const LIST_CARD_HOSTS_ENV = "REMINDERS_LIST_CARD_HOSTS";
 
 const ON: ReadonlySet<string> = new Set(["1", "true", "on", "yes"]);
 
+/** Whether a switch's value in the env turns it on. */
+export function switchedOn(value: string | undefined): boolean {
+  return ON.has((value ?? "").trim().toLowerCase());
+}
+
 /**
  * What `reminders-list` is handed while its card is on: the card, and
  * whether the caller's app is one that draws it.
@@ -66,9 +71,8 @@ export class ListCardRollout {
     env: NodeJS.ProcessEnv = process.env,
     card: () => McpCard = () => new ListCard(),
   ): ListCardRollout {
-    const on = ON.has((env[LIST_CARD_ENV] ?? "").trim().toLowerCase());
     return new ListCardRollout(
-      on ? card() : undefined,
+      switchedOn(env[LIST_CARD_ENV]) ? card() : undefined,
       env[LIST_CARD_HOSTS_ENV],
     );
   }

@@ -1,6 +1,7 @@
 import { fill } from "../firstRun/FirstRunCopy.js";
 import type { FirstRunLocale } from "../firstRun/FirstRunPayload.js";
 import { zoneCity } from "../firstRun/FirstRunTimes.js";
+import { type FaceMeter, meterFace } from "../planCard/PlanFace.js";
 import { LIST_COPY, type ListCopy } from "./ListCopy.js";
 import {
   byDay,
@@ -43,6 +44,8 @@ export type ListFace = {
   readonly locale: FirstRunLocale;
   readonly show: ListShow;
   readonly chip: string;
+  /** The month's reminders, under the top line. */
+  readonly meter?: FaceMeter;
   /** The next reminder to arrive, on top. */
   readonly next?: FaceRow;
   readonly sections: readonly FaceSection[];
@@ -184,6 +187,7 @@ export function listFace(
     more: showAll ? 0 : Math.max(0, listed - ROWS_SHOWN),
     notListed: upcoming ? Math.max(0, payload.total - payload.rows.length) : 0,
     ...(next ? { next } : {}),
+    ...(payload.meter ? { meter: meterFace(payload.meter, locale) } : {}),
     ...(payload.zone
       ? { zone: fill(copy.zone, { city: zoneCity(zone) }) }
       : {}),

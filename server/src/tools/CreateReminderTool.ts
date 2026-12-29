@@ -17,6 +17,8 @@ import {
 import { WRITE } from "../groups.js";
 import { linkQr } from "../link/LinkQr.js";
 import { plainDate, plainMoment, plainZone } from "../plainTime.js";
+import { MONTHLY_LIMIT } from "../planCard/PlanAnswer.js";
+import { PlanStanding } from "../planCard/PlanStanding.js";
 import { ACCOUNT_REFUSALS, refusalCode, refusalSentence } from "../refusals.js";
 import { reminderOf } from "../reminderView.js";
 import { issueLink, validFor } from "./ConnectTool.js";
@@ -152,6 +154,9 @@ export class CreateReminderTool extends RemindersTool<typeof inputSchema> {
     } catch (error) {
       const code = refusalCode(error);
       if (!code || !ACCOUNT_REFUSALS.has(code)) throw error;
+      const onHold =
+        code === MONTHLY_LIMIT ? await this.onHold(args, context) : undefined;
+      if (onHold) return onHold;
       return {
         json: {
           created: false,
@@ -268,6 +273,42 @@ export class CreateReminderTool extends RemindersTool<typeof inputSchema> {
           secondsLeft: seconds,
         }),
       ),
+    };
+  }
+
+  /**
+   * The month's reminders are used, and the plan cards are on: the answer
+   * says how the plan stands, and the card is handed the reminder that was
+   * asked for, so one press sets it once there is room. It is stored
+   * nowhere. A plan that cannot be read leaves the refusal as it was.
+   */
+  private async onHold(
+    args: ToolArgs<typeof inputSchema>,
+    context: RemindersContext,
+  ) {
+    if (!context.planCards) return undefined;
+    const standing = await PlanStanding.read(context, {
+      text: args.text,
+      dueLocal: args.due_local,
+      ...(args.repeat
+        ? {
+            every: args.repeat.every,
+            ...(args.repeat.until ? { until: args.repeat.until } : {}),
+          }
+        : {}),
+    }).catch(() => undefined);
+    if (!standing?.onHold) return undefined;
+    const { summary, ...plan } = standing
+      .noted(context, args)
+      .fields(this.firstRun?.drawnBy(context.clientName) ?? false);
+    return {
+      json: {
+        created: false,
+        reason: MONTHLY_LIMIT,
+        next_step: summary,
+        ...plan,
+      },
+      forCard: standing.forCard(),
     };
   }
 

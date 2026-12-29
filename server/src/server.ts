@@ -14,6 +14,7 @@ import { createRemoteJWKSet } from "jose";
 import { FirstRunRollout } from "./firstRun/FirstRunRollout.js";
 import { ListCardRollout } from "./listCard/ListCardRollout.js";
 import { summarizeRemindersArgs } from "./notices/RemindersUsageSummary.js";
+import { PlanCardRollout } from "./planCard/PlanCardRollout.js";
 import { REMINDERS } from "./preset.js";
 import { RemindersEndpoint } from "./RemindersEndpoint.js";
 import type { PackageInfo } from "./RemindersMcpServer.js";
@@ -67,6 +68,7 @@ export function composeRemindersServer(
     : undefined;
   const firstRun = FirstRunRollout.fromEnv();
   const listCard = ListCardRollout.fromEnv();
+  const planCards = PlanCardRollout.fromEnv();
   return new HttpServer({
     endpoints: [
       new RemindersEndpoint({
@@ -84,6 +86,9 @@ export function composeRemindersServer(
         // REMINDERS_LIST_CARD=on brings a card beside reminders-list that
         // lays the reminders out by day.
         listCard,
+        // REMINDERS_PLAN_CARDS=on shows how the month's reminders and the
+        // plan stand, on the cards and in two tools of their own.
+        planCards,
       }),
     ],
     metadata,

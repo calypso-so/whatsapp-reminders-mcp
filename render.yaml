@@ -43,6 +43,14 @@ services:
       # after they were seen drawing it. Set in the dashboard.
       - key: REMINDERS_LIST_CARD_HOSTS
         sync: false
+      # "on" shows how the month's reminders and the plan stand: a line on the
+      # list card, a card where a reminder is asked for with none left, and
+      # two tools (reminders-usage, and reminders-usage-watch for the cards
+      # alone). It needs the API to answer the plan's numbers in the account's
+      # usage. Empty, "off" or unset, the tools and answers are the ones of
+      # 0.5.0.
+      - key: REMINDERS_PLAN_CARDS
+        value: ""
       # The same 32-byte key Calypso's authorization server seals grants with.
       # Unset, sign-in is off and only Calypso project keys are accepted.
       - key: REMINDERS_TOKEN_ENC_KEY
