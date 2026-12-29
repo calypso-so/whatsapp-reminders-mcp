@@ -50,7 +50,7 @@ services:
       # usage. Empty, "off" or unset, the tools and answers are the ones of
       # 0.5.0.
       - key: REMINDERS_PLAN_CARDS
-        value: ""
+        value: "on"
       # The same 32-byte key Calypso's authorization server seals grants with.
       # Unset, sign-in is off and only Calypso project keys are accepted.
       - key: REMINDERS_TOKEN_ENC_KEY
