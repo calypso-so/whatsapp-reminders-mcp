@@ -862,6 +862,13 @@ test("switched on, two tools follow the list: one for the person's question, one
   assert.deepEqual(watch._meta.ui.visibility, ["app"]);
   assert.equal(watch.annotations.readOnlyHint, true);
   assert.match(watch.description, /cards only/);
+  // The directory's scan held the first listing back: it spoke of the plans
+  // on offer and of where a plan is changed. The listing says what is read.
+  assert.equal(usageTool.title, "Reminders this month");
+  assert.doesNotMatch(
+    `${usageTool.title} ${usageTool.description}`,
+    /\bplans?\b|on offer|change_plan_at|\bfits\b/i,
+  );
   // What a directory review reads says what the tools do, and sells nothing.
   for (const tool of [usageTool, watch]) {
     assert.doesNotMatch(
