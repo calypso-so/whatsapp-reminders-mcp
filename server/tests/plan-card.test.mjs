@@ -14,6 +14,7 @@ import { listFace } from "../dist/listCard/ListFace.js";
 import { LIST_KEY, readListPayload } from "../dist/listCard/ListPayload.js";
 import { CardNumbers } from "../dist/planCard/CardNumbers.js";
 import {
+  chooserLink,
   planPayload,
   planSummary,
   usageMeter,
@@ -75,6 +76,8 @@ const ALL = { firstRun: FIRST_RUN_ON, listCard: LIST_ON, planCards: PLAN_ON };
 const NOW = Date.UTC(2026, 11, 6, 20, 42);
 const NEW_YEAR = Date.UTC(2027, 0, 1);
 const UPGRADE = "https://reminders.calypso.so/project/billing";
+/** The same page, asked to open on its plan chooser: what is handed on. */
+const CHOOSER = `${UPGRADE}?manage=plans`;
 const API_PLANS = [
   { name: "daily", title: "Daily", monthly: 100, price_usd: 7.99 },
   { name: "hourly", title: "Hourly", monthly: 500, price_usd: 37.99 },
@@ -272,7 +275,7 @@ test("the plan faces are handed the standing as the API gave it, and read it bac
   assert.deepEqual(payload, {
     v: 1,
     serverNowMs: NOW,
-    link: UPGRADE,
+    link: CHOOSER,
     onHold: true,
     planName: "free",
     planTitle: "",
@@ -990,7 +993,7 @@ test("asked for the list at the limit, the card says the month is used, and the 
   assert.equal(answer.reminders.length, 1);
   assert.equal(answer.on_card, true);
   assert.equal(answer.on_hold, true);
-  assert.equal(answer.change_plan_at, UPGRADE);
+  assert.equal(answer.change_plan_at, CHOOSER);
   assert.deepEqual(answer.usage, HOLD.usage);
   assert.match(
     answer.summary,
@@ -1015,7 +1018,7 @@ test("a reminder asked for with none left is answered with how the plan stands, 
   assert.equal(answer.reason, "monthly_limit");
   assert.equal(answer.on_card, true);
   assert.equal(answer.on_hold, true);
-  assert.equal(answer.change_plan_at, UPGRADE);
+  assert.equal(answer.change_plan_at, CHOOSER);
   assert.deepEqual(answer.usage, HOLD.usage);
   assert.match(
     answer.next_step,
@@ -1101,7 +1104,7 @@ test("asked about the plan, the tool answers the API's numbers with the one line
       "6 of 10 of this month's reminders are used. What is set now sends about 45 a month: Daily is the plan that fits.",
     on_card: true,
     on_hold: false,
-    change_plan_at: UPGRADE,
+    change_plan_at: CHOOSER,
     usage: HEALTHY.usage,
   });
   const payload = readPlanPayload(result);
@@ -1161,4 +1164,15 @@ test("the card's own look reads the plan and says only whether reminders are on 
     const refused = await call(client, "reminders-usage-watch", args);
     assert.equal(refused.isError, true);
   }
+});
+
+test("the upgrade link is the API's page, asked to open on its plan chooser", () => {
+  assert.equal(chooserLink(UPGRADE), CHOOSER);
+  // What the page already carries is kept, and the ask is not said twice.
+  assert.equal(
+    chooserLink(`${UPGRADE}?team=t1&manage=people`),
+    `${UPGRADE}?team=t1&manage=plans`,
+  );
+  assert.equal(chooserLink(CHOOSER), CHOOSER);
+  assert.equal(chooserLink("not a link"), "not a link");
 });

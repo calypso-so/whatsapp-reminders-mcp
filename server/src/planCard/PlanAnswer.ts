@@ -79,6 +79,21 @@ function offeredPlan(value: unknown): OfferedPlan | null {
 }
 
 /**
+ * The API's upgrade page, asked to open on its plan chooser
+ * (`manage=plans`). The page is the API's own: only the ask is added, and
+ * the page opens the chooser for a person who may change the plan.
+ */
+export function chooserLink(link: string): string {
+  try {
+    const url = new URL(link);
+    url.searchParams.set("manage", "plans");
+    return url.toString();
+  } catch {
+    return link;
+  }
+}
+
+/**
  * The plan's standing for a card, from the account. None for an account
  * with no plan of the reminders line, or whose answer names no plan page or
  * no day the count starts again: an older API, which has no plan to show.
@@ -93,8 +108,9 @@ export function planPayload(
 ): PlanPayload | undefined {
   const usage = planUsage(account);
   const resetsAtMs = moment(usage?.resets_at);
-  const link = text(usage?.upgrade_url);
-  if (!usage || !resetsAtMs || !link.startsWith("https://")) return undefined;
+  const stated = text(usage?.upgrade_url);
+  if (!usage || !resetsAtMs || !stated.startsWith("https://")) return undefined;
+  const link = chooserLink(stated);
   const plans = (Array.isArray(usage.plans) ? usage.plans : [])
     .map(offeredPlan)
     .filter((plan): plan is OfferedPlan => plan !== null);
